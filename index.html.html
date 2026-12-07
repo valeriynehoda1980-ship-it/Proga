@@ -1,0 +1,2569 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>NEUROFUEL — Заряд для мозга (100% Офлайн)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,600&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            serif: ['Fraunces', 'Georgia', 'serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #F4F7FB;
+      color: #0F172A;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .font-editorial {
+      font-family: 'Fraunces', Georgia, serif;
+    }
+
+    .font-metric {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .wellness-card {
+      background: #FFFFFF;
+      border-radius: 26px;
+      border: 1px solid rgba(226, 232, 240, 0.95);
+      box-shadow: 0 12px 32px -12px rgba(15, 23, 42, 0.07), 0 1px 3px rgba(15, 23, 42, 0.03);
+    }
+
+    .tap-btn {
+      transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+    }
+    .tap-btn:active {
+      transform: scale(0.96);
+    }
+
+    .smooth-bar {
+      transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .smooth-ring {
+      transition: stroke-dashoffset 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes xpFloat {
+      0% { opacity: 1; transform: translateY(0) scale(0.9); }
+      65% { opacity: 1; transform: translateY(-28px) scale(1.06); }
+      100% { opacity: 0; transform: translateY(-48px) scale(1); }
+    }
+    .xp-popup {
+      animation: xpFloat 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      pointer-events: none;
+    }
+
+    @keyframes pulseHalo {
+      0% { transform: scale(0.95); opacity: 0.75; }
+      75% { transform: scale(1.34); opacity: 0; }
+      100% { transform: scale(1.38); opacity: 0; }
+    }
+    .mic-halo {
+      animation: pulseHalo 1.45s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+    }
+
+    input[type='range'] {
+      accent-color: #2563EB;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-blue-500/20 overflow-x-hidden pb-14">
+
+  <!-- Всплывающее уведомление без alert() -->
+  <div
+    id="toastBanner"
+    role="status"
+    aria-live="polite"
+    class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-300 max-w-sm w-[92%] sm:w-auto rounded-2xl bg-slate-900 px-5 py-3.5 text-xs sm:text-sm font-bold text-white shadow-2xl flex items-center justify-center gap-2.5"
+  >
+    <span id="toastIcon" class="text-base">⚡</span>
+    <span id="toastText">Готово!</span>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- МОДАЛЬНОЕ ОКНО: НОВЫЙ ДЕНЬ (БЕЗ confirm())                              -->
+  <!-- ======================================================================= -->
+  <div id="modalReset" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4" role="dialog" aria-modal="true">
+    <div class="wellness-card w-full max-w-md p-6 sm:p-7">
+      <div class="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center text-2xl mb-3">🌅</div>
+      <h3 class="font-editorial text-xl font-bold text-slate-900">Начать новый день?</h3>
+      <p class="mt-2 text-sm text-slate-600 leading-relaxed">
+        Три батарейки, стаканы воды и журнал за сегодня обнулятся, история показанных блюд освежится, а твой стрик вырастет на <span class="font-metric font-bold text-amber-600">+1</span> день.
+      </p>
+      <div class="mt-6 flex justify-end gap-2.5">
+        <button id="btnCancelReset" type="button" class="tap-btn rounded-2xl bg-slate-100 hover:bg-slate-200 px-5 py-3 text-sm font-bold text-slate-700 cursor-pointer">
+          Отмена
+        </button>
+        <button id="btnConfirmReset" type="button" class="tap-btn rounded-2xl bg-blue-600 hover:bg-blue-700 px-5 py-3 text-sm font-extrabold text-white shadow-lg shadow-blue-600/25 cursor-pointer">
+          Новый день 🔥
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- МОДАЛЬНОЕ ОКНО: ПРОФИЛЬ, СТРАНА И БЮДЖЕТ                               -->
+  <!-- ======================================================================= -->
+  <div id="modalProfile" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/55 backdrop-blur-xs p-3 sm:p-5 overflow-y-auto" role="dialog" aria-modal="true">
+    <div class="wellness-card w-full max-w-2xl p-5 sm:p-7 my-auto space-y-5">
+      <div class="flex items-start justify-between gap-3 pb-4 border-b border-slate-100">
+        <div>
+          <span class="inline-block rounded-full bg-blue-50 px-3 py-1 text-xs font-extrabold text-blue-700">
+            ⚙️ Профиль и настройки
+          </span>
+          <h2 class="font-editorial text-xl sm:text-2xl font-bold text-slate-900 mt-1">Пол, страна и дневной бюджет</h2>
+        </div>
+        <button id="btnCloseProfile" type="button" class="tap-btn rounded-2xl bg-slate-100 hover:bg-slate-200 p-2.5 text-slate-600 cursor-pointer">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M18 6L6 18M6 6l12 12" /></svg>
+        </button>
+      </div>
+
+      <div class="space-y-2.5">
+        <div class="text-xs font-extrabold uppercase tracking-wider text-slate-400">1. Пол и статус</div>
+        <div class="grid grid-cols-2 gap-3">
+          <button id="btnProfMale" type="button" class="tap-btn rounded-2xl p-4 border-2 text-left cursor-pointer border-blue-600 bg-blue-50/70">
+            <div class="text-2xl">👨</div>
+            <div class="mt-1.5 text-base font-extrabold text-slate-900">Мужчина</div>
+            <div class="text-xs text-slate-500">Стандартный режим</div>
+          </button>
+
+          <button id="btnProfFemale" type="button" class="tap-btn rounded-2xl p-4 border-2 text-left cursor-pointer border-slate-200 bg-white">
+            <div class="text-2xl">👩</div>
+            <div class="mt-1.5 text-base font-extrabold text-slate-900">Женщина</div>
+            <div class="text-xs text-slate-500">Выбор особого статуса</div>
+          </button>
+        </div>
+
+        <div id="femaleModeBox" class="hidden rounded-2xl bg-emerald-50/90 border border-emerald-200 p-3.5 space-y-2">
+          <div class="text-xs font-extrabold text-emerald-900">Статус для женщин:</div>
+          <div id="femaleModeButtons" class="grid grid-cols-1 sm:grid-cols-3 gap-2"></div>
+        </div>
+
+        <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-3.5">
+          <div class="flex items-center justify-between text-xs sm:text-sm font-bold text-slate-700 mb-1.5">
+            <span>Возраст</span>
+            <span id="profAgeLabel" class="font-metric font-bold text-blue-600">25 лет</span>
+          </div>
+          <input id="profAgeSlider" type="range" min="14" max="80" value="25" class="w-full cursor-pointer" />
+        </div>
+      </div>
+
+      <div class="space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-1">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-slate-400">2. Страна и валюта</span>
+          <span id="profStoresHint" class="text-xs font-bold text-emerald-700">Trader Joe's, Walmart, Target</span>
+        </div>
+        <div id="profCountryGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+      </div>
+
+      <div class="space-y-2.5">
+        <div class="text-xs font-extrabold uppercase tracking-wider text-slate-400">3. Дневной бюджет</div>
+        <div id="profBudgetTierGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
+      </div>
+
+      <div class="pt-3 border-t border-slate-100 flex justify-end">
+        <button id="btnSaveProfile" type="button" class="tap-btn rounded-2xl bg-blue-600 hover:bg-blue-700 px-6 py-3 text-sm font-extrabold text-white shadow-lg shadow-blue-600/25 cursor-pointer">
+          Сохранить ✓
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- МОДАЛЬНОЕ ОКНО: ЛОКАЛЬНЫЙ СКАНЕР ТАРЕЛКИ (БЕЗ ВНЕШНИХ API)              -->
+  <!-- ======================================================================= -->
+  <div id="modalScanner" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/55 backdrop-blur-xs p-3 sm:p-5 overflow-y-auto" role="dialog" aria-modal="true">
+    <div class="wellness-card w-full max-w-xl p-5 sm:p-7 my-auto">
+      <div class="flex items-start justify-between gap-3 pb-4 border-b border-slate-100">
+        <div>
+          <span class="inline-block rounded-full bg-amber-50 px-3 py-1 text-xs font-extrabold text-amber-700">
+            📸 Локальный фото-сканер • 100% Офлайн
+          </span>
+          <h2 class="font-editorial text-xl sm:text-2xl font-bold text-slate-900 mt-1">Сфоткай еду или выбери тарелку</h2>
+        </div>
+        <button id="btnCloseScanner" type="button" class="tap-btn rounded-2xl bg-slate-100 hover:bg-slate-200 p-2.5 text-slate-600 cursor-pointer">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M18 6L6 18M6 6l12 12" /></svg>
+        </button>
+      </div>
+
+      <p class="mt-3 text-xs sm:text-sm text-slate-600">
+        Сделай снимок через камеру, выбери фото из галереи или отметь тарелку — расчёт выполняется локально без отправки данных в сеть.
+      </p>
+
+      <div class="mt-4 flex flex-wrap gap-2.5">
+        <button id="btnStartCam" type="button" class="tap-btn inline-flex items-center gap-2 rounded-2xl bg-blue-600 hover:bg-blue-700 px-5 py-3 text-sm font-extrabold text-white shadow-lg shadow-blue-600/20 cursor-pointer">
+          <span>📷 Открыть камеру</span>
+        </button>
+
+        <label class="tap-btn inline-flex items-center gap-2 rounded-2xl bg-slate-100 hover:bg-slate-200 px-5 py-3 text-sm font-extrabold text-slate-800 cursor-pointer">
+          <span>🖼️ Выбрать фото</span>
+          <input id="inputPhotoUpload" type="file" accept="image/*" capture="environment" class="hidden" />
+        </label>
+      </div>
+
+      <div id="camPreviewBox" class="hidden mt-4 rounded-3xl overflow-hidden border border-slate-200 bg-slate-900">
+        <video id="camVideoFeed" autoplay playsinline muted class="w-full max-h-60 object-cover block"></video>
+        <div class="p-3 bg-white flex flex-wrap items-center justify-between gap-2">
+          <button id="btnSwitchCam" type="button" class="tap-btn rounded-xl bg-slate-100 px-3.5 py-2 text-xs font-bold text-slate-700 cursor-pointer">
+            🔄 Камера
+          </button>
+          <button id="btnCapturePhoto" type="button" class="tap-btn rounded-xl bg-emerald-500 hover:bg-emerald-600 px-5 py-2.5 text-sm font-extrabold text-white cursor-pointer">
+            Снять тарелку ✨
+          </button>
+          <button id="btnCloseCam" type="button" class="tap-btn rounded-xl bg-slate-100 px-3.5 py-2 text-xs font-bold text-slate-500 cursor-pointer">
+            Закрыть
+          </button>
+        </div>
+      </div>
+
+      <div id="scanAnalysisBox" class="hidden mt-4 space-y-3.5">
+        <div class="relative rounded-3xl overflow-hidden border border-slate-200 bg-slate-100">
+          <img id="scanPhotoImg" alt="Снимок блюда" class="w-full max-h-52 object-cover block" />
+          <div id="scanSpinner" class="hidden absolute inset-0 bg-white/85 backdrop-blur-xs flex flex-col items-center justify-center p-4 text-center">
+            <div class="w-9 h-9 rounded-full border-4 border-blue-600 border-t-transparent animate-spin mb-2"></div>
+            <div class="text-sm font-extrabold text-slate-900">Подбираю оценку заряда...</div>
+          </div>
+        </div>
+
+        <div id="scanResultCard" class="hidden rounded-3xl bg-slate-50 border border-slate-200/90 p-4 space-y-3">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-600">Локальный расчёт</span>
+              <h3 id="scanFoodTitle" class="text-base sm:text-lg font-black text-slate-900 mt-0.5">—</h3>
+            </div>
+            <span id="scanFoodCost" class="font-metric rounded-xl bg-amber-100 px-3 py-1 text-xs font-bold text-amber-800">~$0</span>
+          </div>
+
+          <div class="space-y-1">
+            <label for="selectScanPlateType" class="block text-[11px] font-extrabold text-slate-500">Уточнить тип тарелки:</label>
+            <select id="selectScanPlateType" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-800 focus:border-blue-500 focus:outline-none">
+              <option value="eggs">🍳 Яйца, тост и зелень (фокус + энергия)</option>
+              <option value="fish">🐟 Скумбрия, гречка и овощи (мощный фокус)</option>
+              <option value="calm">🥗 Индейка/курица и овощи (антистресс и сон)</option>
+              <option value="bowl">🫐 Йогурт, овсянка или ягоды с орехами</option>
+            </select>
+          </div>
+
+          <div id="scanBatteriesPreview" class="grid grid-cols-3 gap-2 text-center"></div>
+
+          <p id="scanFoodTip" class="rounded-2xl bg-white border border-slate-200/80 p-3 text-xs sm:text-sm font-medium text-slate-700 leading-relaxed"></p>
+
+          <div class="flex justify-end gap-2">
+            <button id="btnResetScan" type="button" class="tap-btn rounded-2xl bg-slate-200/80 px-4 py-2.5 text-xs sm:text-sm font-bold text-slate-700 cursor-pointer">
+              Сбросить
+            </button>
+            <button id="btnConfirmScan" type="button" class="tap-btn rounded-2xl bg-emerald-500 hover:bg-emerald-600 px-5 py-2.5 text-xs sm:text-sm font-extrabold text-white shadow-lg shadow-emerald-500/25 cursor-pointer">
+              + Добавить в журнал ⚡
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-4 pt-4 border-t border-slate-100">
+        <div class="text-xs font-extrabold text-slate-500 mb-2">Быстрый выбор тарелки в 1 нажатие:</div>
+        <div id="scannerPresetsContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- МОДАЛЬНОЕ ОКНО: ОФЛАЙН ГОЛОСОВОЙ И ТЕКСТОВЫЙ ИИ-КОУЧ (БЕЗ ОЗВУЧКИ)       -->
+  <!-- ======================================================================= -->
+  <div id="modalVoice" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/55 backdrop-blur-xs p-3 sm:p-5 overflow-y-auto" role="dialog" aria-modal="true">
+    <div class="wellness-card w-full max-w-2xl p-5 sm:p-7 my-auto">
+      <div class="flex items-start justify-between gap-3 pb-4 border-b border-slate-100">
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="inline-block rounded-full bg-violet-100 px-3 py-1 text-xs font-extrabold text-violet-800">
+              ✦ Текстовый и голосовой ИИ-коуч
+            </span>
+            <span class="font-metric inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-2.5 py-1 text-[11px] font-bold text-emerald-800">
+              <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+              <span>100% Офлайн • Только текст</span>
+            </span>
+          </div>
+          <h2 class="font-editorial text-xl sm:text-2xl font-bold text-slate-900 mt-1.5">Спроси, что съесть — каждый раз новый выбор</h2>
+        </div>
+
+        <button id="btnCloseVoice" type="button" class="tap-btn rounded-2xl bg-slate-100 hover:bg-slate-200 p-2.5 text-slate-600 cursor-pointer">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M18 6L6 18M6 6l12 12" /></svg>
+        </button>
+      </div>
+
+      <!-- Ручной голосовой ввод (без авто-перезапуска и без озвучки ответов) -->
+      <div class="mt-4 rounded-3xl bg-gradient-to-br from-slate-50 via-blue-50/40 to-violet-50/50 border border-slate-200/90 p-4 flex flex-col items-center gap-3">
+        <div id="voiceEqBars" class="w-full h-9 flex items-center justify-center gap-1.5 px-4">
+          <span class="v-bar w-2 h-2.5 rounded-full bg-slate-300 transition-all duration-75"></span>
+          <span class="v-bar w-2 h-2.5 rounded-full bg-slate-300 transition-all duration-75"></span>
+          <span class="v-bar w-2 h-2.5 rounded-full bg-slate-300 transition-all duration-75"></span>
+          <span class="v-bar w-2 h-2.5 rounded-full bg-slate-300 transition-all duration-75"></span>
+          <span class="v-bar w-2 h-2.5 rounded-full bg-slate-300 transition-all duration-75"></span>
+          <span class="v-bar w-2 h-2.5 rounded-full bg-slate-300 transition-all duration-75"></span>
+          <span class="v-bar w-2 h-2.5 rounded-full bg-slate-300 transition-all duration-75"></span>
+          <span class="v-bar w-2 h-2.5 rounded-full bg-slate-300 transition-all duration-75"></span>
+          <span class="v-bar w-2 h-2.5 rounded-full bg-slate-300 transition-all duration-75"></span>
+          <span class="v-bar w-2 h-2.5 rounded-full bg-slate-300 transition-all duration-75"></span>
+          <span class="v-bar w-2 h-2.5 rounded-full bg-slate-300 transition-all duration-75"></span>
+          <span class="v-bar w-2 h-2.5 rounded-full bg-slate-300 transition-all duration-75"></span>
+        </div>
+
+        <div class="w-full rounded-2xl bg-white border border-indigo-200/80 px-4 py-2.5 text-center shadow-2xs">
+          <div id="voiceStateCaption" class="font-metric text-[11px] font-bold uppercase tracking-wider text-indigo-500">
+            Нажми микрофон или спроси «что съесть?»
+          </div>
+          <div id="voiceLiveSubtitle" class="mt-0.5 text-sm sm:text-base font-extrabold text-slate-900 min-h-[24px] break-words">
+            Распознано: ...
+          </div>
+        </div>
+
+        <div class="relative flex items-center justify-center">
+          <span id="micHaloRing" class="hidden absolute inset-0 rounded-full bg-indigo-500/35 mic-halo pointer-events-none"></span>
+          <button
+            id="btnMicAction"
+            type="button"
+            class="tap-btn relative z-10 inline-flex items-center gap-2.5 rounded-full bg-gradient-to-r from-indigo-600 via-blue-600 to-emerald-500 hover:brightness-110 px-6 py-3 text-sm font-extrabold text-white shadow-xl shadow-indigo-600/20 cursor-pointer"
+          >
+            <span class="text-base">🎙️</span>
+            <span id="btnMicActionText">Нажать и продиктовать</span>
+          </button>
+        </div>
+
+        <p class="text-[11px] font-semibold text-slate-500 text-center">
+          Ответ приходит только красивым текстом (без озвучки) • Микрофон не включается сам после ответа
+        </p>
+      </div>
+
+      <!-- Быстрые вопросы для живого рандомного перебора -->
+      <div id="voiceQuickChipsBox" class="mt-3 flex flex-wrap gap-1.5"></div>
+
+      <!-- Лента ответов коуча с выделенной типографикой и кнопкой «🔄 Чем заменить» -->
+      <div id="coachMessagesFeed" class="mt-3.5 space-y-3.5 max-h-96 overflow-y-auto pr-1 scroll-smooth"></div>
+
+      <!-- Текстовый ввод вопроса -->
+      <div class="mt-3 flex gap-2">
+        <input
+          id="inputVoiceTextFallback"
+          type="text"
+          placeholder="Спроси: что съесть, что на завтрак, обед, ужин или перекус..."
+          class="flex-1 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-xs sm:text-sm font-medium text-slate-900 placeholder-slate-400 focus:border-indigo-500 focus:bg-white focus:outline-none"
+        />
+        <button id="btnSendVoiceText" type="button" class="tap-btn rounded-2xl bg-indigo-600 hover:bg-indigo-700 px-5 py-3 text-sm font-extrabold text-white cursor-pointer shrink-0">
+          Спросить
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- ГЛАВНЫЙ ЭКРАН ПРИЛОЖЕНИЯ (ОТКРЫВАЕТСЯ СРАЗУ)                             -->
+  <!-- ======================================================================= -->
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 pt-4 sm:pt-7 space-y-5">
+
+    <!-- ШАПКА: ПЕРЕКЛЮЧАТЕЛЬ СТРАНЫ + ПРОФИЛЬ + СТРИК + НОВЫЙ ДЕНЬ -->
+    <header class="wellness-card px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="relative w-11 h-11 rounded-2xl bg-gradient-to-br from-blue-600 via-indigo-600 to-emerald-500 flex items-center justify-center text-white text-xl font-black shadow-md shrink-0">
+          ⚡
+          <span class="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-emerald-400 border-2 border-white"></span>
+        </div>
+        <div>
+          <h1 class="font-editorial text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
+            Neuro<span class="italic text-blue-600">Fuel</span>
+          </h1>
+          <div class="flex flex-wrap items-center gap-1.5 mt-0.5">
+            <button id="btnOpenCountryPill" type="button" class="tap-btn inline-flex items-center gap-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-200/80 px-2.5 py-1 text-xs font-extrabold text-blue-700 cursor-pointer">
+              <span id="headerCountryPillText">🇺🇸 США ($)</span>
+              <span class="text-[10px]">▼</span>
+            </button>
+
+            <button id="btnOpenProfile" type="button" class="tap-btn inline-flex items-center gap-1.5 rounded-xl bg-slate-100 hover:bg-blue-50 px-2.5 py-1 text-xs font-bold text-slate-700 hover:text-blue-700 cursor-pointer">
+              <span id="headerProfileMeta">М, 25 • Оптимальный</span>
+              <span class="font-extrabold text-blue-600">Профиль</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btnToggleSound" type="button" title="Звуковые эффекты кнопок" class="tap-btn rounded-2xl bg-slate-100 hover:bg-slate-200 px-3 py-2 text-xs sm:text-sm font-bold text-slate-700 cursor-pointer">
+          🔊
+        </button>
+
+        <div class="font-metric rounded-2xl bg-amber-50 border border-amber-200/80 px-3 py-2 text-xs sm:text-sm font-bold text-amber-700">
+          🔥 <span id="headerStreakCount">1</span> дн.
+        </div>
+
+        <button id="btnOpenReset" type="button" class="tap-btn rounded-2xl bg-slate-100 hover:bg-slate-200 px-3 py-2 text-xs font-bold text-slate-600 cursor-pointer">
+          Новый день
+        </button>
+      </div>
+    </header>
+
+    <!-- СЦЕНАРИИ ДНЯ -->
+    <section class="wellness-card p-4 sm:p-5">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <span class="font-metric text-[11px] font-bold uppercase tracking-wider text-slate-400">Сценарий дня</span>
+        <span id="scenarioTipLabel" class="text-xs font-bold text-blue-600">Ровный заряд энергии, фокуса и спокойствия</span>
+      </div>
+      <div id="scenarioPillsContainer" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+    </section>
+
+    <!-- 3 БАТАРЕЙКИ МОЗГА + КОЛЬЦО ЗАРЯДА + 8 СТАКАНОВ ВОДЫ -->
+    <section class="wellness-card p-5 sm:p-7 relative overflow-hidden">
+      <div id="xpToastLayer" class="pointer-events-none absolute inset-0 z-20 flex items-center justify-center"></div>
+
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+        <div class="md:col-span-4 flex flex-col items-center justify-center">
+          <div id="brainRingButton" class="relative w-44 h-44 flex items-center justify-center cursor-pointer" title="Нажми для импульса!">
+            <svg class="w-full h-full -rotate-90" viewBox="0 0 160 160">
+              <defs>
+                <linearGradient id="neuroRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#2563EB" />
+                  <stop offset="50%" stop-color="#10B981" />
+                  <stop offset="100%" stop-color="#F59E0B" />
+                </linearGradient>
+              </defs>
+              <circle cx="80" cy="80" r="64" fill="none" stroke="#E2E8F0" stroke-width="14" />
+              <circle
+                id="brainRingArc"
+                class="smooth-ring"
+                cx="80"
+                cy="80"
+                r="64"
+                fill="none"
+                stroke="url(#neuroRingGrad)"
+                stroke-width="14"
+                stroke-linecap="round"
+                stroke-dasharray="402.12"
+                stroke-dashoffset="402.12"
+              />
+            </svg>
+            <div class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
+              <span class="font-metric text-[10px] font-bold uppercase tracking-wider text-slate-400">Заряд мозга</span>
+              <span id="totalChargeText" class="font-metric text-4xl font-bold text-slate-900 mt-0.5">0%</span>
+              <span id="totalXpPill" class="font-metric mt-1 rounded-full bg-blue-50 px-2.5 py-0.5 text-[11px] font-bold text-blue-600">0 XP</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="md:col-span-8 space-y-3.5">
+          <div class="rounded-2xl bg-amber-50/80 border border-amber-200/75 p-3.5">
+            <div class="flex items-center justify-between text-sm font-extrabold mb-1.5">
+              <span class="text-amber-950">⚡ Энергия</span>
+              <span id="valEnergy" class="font-metric text-amber-700">0%</span>
+            </div>
+            <div class="h-3.5 w-full rounded-full bg-amber-200/60 overflow-hidden">
+              <div id="barEnergy" class="smooth-bar h-full rounded-full bg-gradient-to-r from-amber-400 to-orange-500" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div class="rounded-2xl bg-blue-50/80 border border-blue-200/75 p-3.5">
+            <div class="flex items-center justify-between text-sm font-extrabold mb-1.5">
+              <span class="text-blue-950">🎯 Фокус</span>
+              <span id="valFocus" class="font-metric text-blue-600">0%</span>
+            </div>
+            <div class="h-3.5 w-full rounded-full bg-blue-200/60 overflow-hidden">
+              <div id="barFocus" class="smooth-bar h-full rounded-full bg-gradient-to-r from-blue-600 to-indigo-500" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div class="rounded-2xl bg-emerald-50/80 border border-emerald-200/75 p-3.5">
+            <div class="flex items-center justify-between text-sm font-extrabold mb-1.5">
+              <span class="text-emerald-950">🛡️ Антистресс</span>
+              <span id="valChill" class="font-metric text-emerald-600">0%</span>
+            </div>
+            <div class="h-3.5 w-full rounded-full bg-emerald-200/60 overflow-hidden">
+              <div id="barChill" class="smooth-bar h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-500" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div class="rounded-2xl bg-sky-50 border border-sky-200/80 p-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="text-sm font-extrabold text-sky-950">💧 Вода: <span id="waterGlassCount" class="font-metric">0</span> из 8 стаканов</div>
+              <div class="text-xs font-medium text-sky-700">Поддерживает ясность ума и бодрость</div>
+            </div>
+            <div class="flex items-center gap-2.5">
+              <div id="waterDotsRow" class="hidden sm:flex items-center gap-1"></div>
+              <button id="btnDrinkWater" type="button" class="tap-btn rounded-2xl bg-sky-500 hover:bg-sky-600 px-4 py-2.5 text-xs sm:text-sm font-extrabold text-white shadow-md shadow-sky-500/20 cursor-pointer">
+                +1 Стакан 💧
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- БЫСТРЫЙ ЗАРЯД: ТЕКСТОВЫЙ/ГОЛОСОВОЙ КОУЧ + СКАНЕР ТАРЕЛКИ + ВВОД -->
+    <section class="wellness-card p-5 sm:p-6">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <h2 class="font-editorial text-lg sm:text-xl font-bold text-slate-900">Быстрый заряд</h2>
+        <span id="budgetSummaryPill" class="font-metric rounded-full bg-slate-100 px-3.5 py-1 text-xs font-bold text-slate-700">
+          Потрачено сегодня: $0 / $20
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3.5">
+        <button id="btnOpenVoiceCoach" type="button" class="tap-btn flex items-center justify-center gap-3 rounded-2xl bg-gradient-to-r from-indigo-600 via-blue-600 to-violet-600 hover:brightness-110 p-4 text-sm sm:text-base font-extrabold text-white shadow-lg shadow-indigo-600/20 cursor-pointer">
+          <span class="text-2xl">✦</span>
+          <span>ИИ-коуч: что съесть?</span>
+        </button>
+
+        <button id="btnOpenPlateScanner" type="button" class="tap-btn flex items-center justify-center gap-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:brightness-110 p-4 text-sm sm:text-base font-extrabold text-white shadow-lg shadow-emerald-500/20 cursor-pointer">
+          <span class="text-2xl">📸</span>
+          <span>Сканер тарелки</span>
+        </button>
+      </div>
+
+      <div class="flex gap-2">
+        <input
+          id="inputQuickMeal"
+          type="text"
+          placeholder="Запиши, что съел (например: 2 яйца, гречка, рыба)..."
+          class="flex-1 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-medium text-slate-900 placeholder-slate-400 focus:border-blue-500 focus:bg-white focus:outline-none"
+        />
+        <button id="btnAddQuickMeal" type="button" class="tap-btn rounded-2xl bg-slate-900 hover:bg-slate-800 px-5 py-3 text-sm font-extrabold text-white cursor-pointer shrink-0">
+          + Зарядить
+        </button>
+      </div>
+
+      <div id="quickFoodChipsContainer" class="mt-3 flex flex-wrap gap-2"></div>
+    </section>
+
+    <!-- УМНЫЕ КАРТОЧКИ БЛЮД (С РАНДОМНОЙ РОТАЦИЕЙ + «🔄 ЧЕМ ЗАМЕНИТЬ») -->
+    <section class="wellness-card p-5 sm:p-6">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div>
+          <span id="smartRegionTag" class="font-metric text-xs font-bold uppercase tracking-wider text-blue-600">
+            Под твой бюджет • 🇺🇸 США
+          </span>
+          <h2 class="font-editorial text-lg sm:text-xl font-bold text-slate-900 mt-0.5">Умные рекомендации без повторов</h2>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="lowestBatteryTag" class="rounded-full bg-blue-50 px-3.5 py-1.5 text-xs font-extrabold text-blue-700">
+            Нужен заряд: Фокус 🎯
+          </span>
+          <button id="btnShuffleDashboardMeals" type="button" class="tap-btn rounded-full bg-violet-50 hover:bg-violet-100 border border-violet-200 px-3.5 py-1.5 text-xs font-extrabold text-violet-700 cursor-pointer">
+            🎲 Новый рандом
+          </button>
+        </div>
+      </div>
+
+      <div id="smartMealCardsContainer" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- ЖУРНАЛ СЪЕДЕННОГО С ВОЗМОЖНОСТЬЮ УДАЛЕНИЯ -->
+    <section class="wellness-card p-5 sm:p-6">
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <h3 class="font-editorial text-base sm:text-lg font-bold text-slate-900">📋 Журнал за сегодня</h3>
+        <span id="journalTotalBadge" class="font-metric rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-600">0 записей</span>
+      </div>
+
+      <div id="journalEntriesContainer" class="space-y-2.5"></div>
+
+      <p class="mt-4 pt-3 border-t border-slate-100 text-[11px] text-slate-400 leading-relaxed">
+        100% офлайн-режим в браузере (без внешних API и без голосовой озвучки). Приложение помогает отслеживать привычки питания и самонаблюдения и не является медицинской рекомендацией.
+      </p>
+    </section>
+
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- ЛОКАЛЬНЫЙ ДВИЖОК NEUROFUEL (ЖИВАЯ РАНДОМИЗАЦИЯ + БЕЗ ОЗВУЧКИ)        -->
+  <!-- ======================================================================= -->
+  <script>
+    (function () {
+      'use strict';
+
+      // Блокируем случайные перезагрузки страницы при нажатии Enter или кнопок
+      window.addEventListener('submit', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+      });
+
+      /**
+       * 1. БЕЗОПАСНОЕ ХРАНИЛИЩЕ С FALLBACK НА MEMORYSTORAGE
+       */
+      const inMemoryStore = {};
+      const memoryStorage = {
+        getItem(key) {
+          try {
+            if (typeof window !== 'undefined' && window.localStorage) {
+              return window.localStorage.getItem(key);
+            }
+          } catch (e) {}
+          return Object.prototype.hasOwnProperty.call(inMemoryStore, key) ? inMemoryStore[key] : null;
+        },
+        setItem(key, value) {
+          inMemoryStore[key] = String(value);
+          try {
+            if (typeof window !== 'undefined' && window.localStorage) {
+              window.localStorage.setItem(key, String(value));
+            }
+          } catch (e) {}
+        },
+        removeItem(key) {
+          delete inMemoryStore[key];
+          try {
+            if (typeof window !== 'undefined' && window.localStorage) {
+              window.localStorage.removeItem(key);
+            }
+          } catch (e) {}
+        }
+      };
+
+      const STATE_KEY = 'neurofuel_offline_v2';
+
+      /**
+       * 2. СПРАВОЧНИКИ СТРАН, СЦЕНАРИЕВ И БОЛЬШОЙ ПУЛ БЛЮД ПО ВРЕМЕНИ ДНЯ
+       */
+      const COUNTRIES = {
+        US: { code: 'US', name: 'США', flag: '🇺🇸', currency: '$', rate: 1.0, stores: "Trader Joe's, Walmart, Target", budgets: { economy: 10, optimal: 20, unlimited: 42 } },
+        UA: { code: 'UA', name: 'Украина', flag: '🇺🇦', currency: '₴', rate: 41.5, stores: 'Сільпо, АТБ, Novus', budgets: { economy: 250, optimal: 500, unlimited: 1100 } },
+        PL: { code: 'PL', name: 'Польша', flag: '🇵🇱', currency: 'zł', rate: 4.05, stores: 'Biedronka, Lidl, Auchan', budgets: { economy: 35, optimal: 65, unlimited: 140 } },
+        DE: { code: 'DE', name: 'Германия', flag: '🇩🇪', currency: '€', rate: 0.92, stores: 'Aldi, Lidl, Rewe', budgets: { economy: 9, optimal: 18, unlimited: 38 } },
+        IT: { code: 'IT', name: 'Италия', flag: '🇮🇹', currency: '€', rate: 0.92, stores: 'Esselunga, Conad, Lidl', budgets: { economy: 10, optimal: 18, unlimited: 38 } },
+        ES: { code: 'ES', name: 'Испания', flag: '🇪🇸', currency: '€', rate: 0.92, stores: 'Mercadona, Carrefour, Lidl', budgets: { economy: 9, optimal: 17, unlimited: 36 } },
+        KZ: { code: 'KZ', name: 'Казахстан', flag: '🇰🇿', currency: '₸', rate: 495, stores: 'Magnum, Small, Galmart', budgets: { economy: 3200, optimal: 6500, unlimited: 14000 } },
+        GE: { code: 'GE', name: 'Грузия', flag: '🇬🇪', currency: '₾', rate: 2.75, stores: 'Carrefour, Goodwill, Agrohub', budgets: { economy: 20, optimal: 38, unlimited: 80 } },
+        OTHER: { code: 'OTHER', name: 'Другая страна', flag: '🌍', currency: '$', rate: 1.0, stores: 'Локальные магазины и рынки', budgets: { economy: 10, optimal: 20, unlimited: 40 } }
+      };
+
+      const SCENARIOS = {
+        balance: { id: 'balance', title: '⚖️ Баланс дня', tip: 'Ровный заряд энергии, фокуса и спокойствия', priorityKey: 'energy' },
+        exam: { id: 'exam', title: '🎯 Экзамен / Дедлайн', tip: 'Акцент на память и концентрацию без сонливости', priorityKey: 'focus' },
+        sleep: { id: 'sleep', title: '🌙 Сон и восстановление', tip: 'Снижение напряжения и восстановление к ночи', priorityKey: 'chill' },
+        sport: { id: 'sport', title: '🏃 Спорт', tip: 'Бодрость, тонус и быстрое восстановление сил', priorityKey: 'energy' }
+      };
+
+      // Расширенный пул блюд для каждого приёма пищи: чем больше вариантов, тем живей рандом
+      const MEAL_POOLS = {
+        breakfast: [
+          { id: 'bf-1', emoji: '🍳', tier: 'economy', usd: 1.8, title: '2 яйца всмятку + цельнозерновой тост и зелень', note: 'Чёткий старт и ровный фокус без сонливости', impact: { energy: 26, focus: 34, chill: 18 }, xp: 25 },
+          { id: 'bf-2', emoji: '🥣', tier: 'economy', usd: 1.4, title: 'Овсянка с бананом, корицей и грецкими орехами', note: 'Плавная энергия на несколько часов', impact: { energy: 34, focus: 24, chill: 24 }, xp: 22 },
+          { id: 'bf-3', emoji: '🫐', tier: 'optimal', usd: 2.1, title: 'Греческий йогурт с черникой и семечками чиа/тыквы', note: 'Лёгкость и поддержка настроения с утра', impact: { energy: 24, focus: 28, chill: 28 }, xp: 24 },
+          { id: 'bf-4', emoji: '🧀', tier: 'economy', usd: 1.7, title: 'Творог со сметаной или йогуртом и кусочками груши', note: 'Сытный белок без перегрузки с утра', impact: { energy: 25, focus: 26, chill: 25 }, xp: 22 },
+          { id: 'bf-5', emoji: '🥑', tier: 'optimal', usd: 2.5, title: 'Тост с размятым авокадо, яйцом пашот и кунжутом', note: 'Полезные жиры для ясной головы', impact: { energy: 27, focus: 33, chill: 26 }, xp: 26 },
+          { id: 'bf-6', emoji: '🥞', tier: 'economy', usd: 1.5, title: 'Бананово-овсяные оладьи на сковороде с ягодами', note: 'Тёплый домашний завтрак без лишнего сахара', impact: { energy: 32, focus: 22, chill: 25 }, xp: 24 },
+          { id: 'bf-7', emoji: '🌯', tier: 'optimal', usd: 2.3, title: 'Ролл в цельнозерновом лаваше с омлетом и шпинатом', note: 'Быстро собирается и хорошо держит тонус', impact: { energy: 28, focus: 30, chill: 22 }, xp: 24 },
+          { id: 'bf-8', emoji: '🍯', tier: 'unlimited', usd: 3.4, title: 'Сырники или рикотники с ягодами и ложкой мёда', note: 'Нежный завтрак для настроения и энергии', impact: { energy: 30, focus: 24, chill: 28 }, xp: 26 }
+        ],
+        lunch: [
+          { id: 'ln-1', emoji: '🐟', tier: 'economy', usd: 2.6, title: 'Скумбрия или сардины + гречка и свежий салат', note: 'Сильный фокус и устойчивая бодрость днём', impact: { energy: 28, focus: 40, chill: 24 }, xp: 30 },
+          { id: 'ln-2', emoji: '🍗', tier: 'optimal', usd: 3.1, title: 'Куриная грудка или индейка + бурый рис и овощи', note: 'Сытный обед для стабильной работоспособности', impact: { energy: 32, focus: 28, chill: 24 }, xp: 26 },
+          { id: 'ln-3', emoji: '🫘', tier: 'economy', usd: 1.7, title: 'Тушёная чечевица или фасоль с овощами и зеленью', note: 'Выгодный растительный обед с медленным зарядом', impact: { energy: 30, focus: 26, chill: 26 }, xp: 24 },
+          { id: 'ln-4', emoji: '🥗', tier: 'optimal', usd: 2.5, title: 'Боул с тунцом, кукурузой, огурцом и киноа', note: 'Лёгкость и концентрация без тяжести', impact: { energy: 27, focus: 35, chill: 22 }, xp: 26 },
+          { id: 'ln-5', emoji: '🍲', tier: 'economy', usd: 1.9, title: 'Овощной или куриный суп с цельнозерновым хлебом', note: 'Тёплый и мягкий обед для восстановления сил', impact: { energy: 26, focus: 24, chill: 30 }, xp: 24 },
+          { id: 'ln-6', emoji: '🍣', tier: 'unlimited', usd: 5.4, title: 'Запечённый лосось с бататом или картофелем и брокколи', note: 'Максимум питания для памяти и скорости мышления', impact: { energy: 32, focus: 42, chill: 30 }, xp: 34 },
+          { id: 'ln-7', emoji: '🥙', tier: 'optimal', usd: 2.8, title: 'Пита или лепёшка с запечённой индейкой, хумусом и салатом', note: 'Удобный сытный обед на каждый день', impact: { energy: 29, focus: 30, chill: 25 }, xp: 26 },
+          { id: 'ln-8', emoji: '🍝', tier: 'economy', usd: 2.0, title: 'Паста из твёрдых сортов пшеницы с томатами, базиликом и сыром', note: 'Ровная дневная энергия и отличный вкус', impact: { energy: 31, focus: 22, chill: 26 }, xp: 23 }
+        ],
+        dinner: [
+          { id: 'dn-1', emoji: '🌙', tier: 'optimal', usd: 3.3, title: 'Запечённая рыба или индейка с брокколи и киноа', note: 'Снимает напряжение дня и готовит ко сну', impact: { energy: 22, focus: 24, chill: 38 }, xp: 28 },
+          { id: 'dn-2', emoji: '🥬', tier: 'economy', usd: 1.9, title: 'Омлет со шпинатом и зеленью + салат из огурца', note: 'Лёгкий вечерний вариант без перегрузки', impact: { energy: 18, focus: 24, chill: 34 }, xp: 24 },
+          { id: 'dn-3', emoji: '🥣', tier: 'economy', usd: 1.6, title: 'Тёплая гречка или овсянка с ложкой ореховой пасты', note: 'Уютный вечерний антистресс перед отдыхом', impact: { energy: 24, focus: 18, chill: 36 }, xp: 22 },
+          { id: 'dn-4', emoji: '🥦', tier: 'optimal', usd: 2.7, title: 'Тушёные кабачки, баклажаны и тофу или курица', note: 'Мягкое восстановление к вечеру', impact: { energy: 20, focus: 22, chill: 35 }, xp: 25 },
+          { id: 'dn-5', emoji: '🐟', tier: 'economy', usd: 2.4, title: 'Филе белой рыбы на пару с отварным картофелем и укропом', note: 'Нежный ужин для спокойного сна', impact: { energy: 22, focus: 24, chill: 34 }, xp: 25 },
+          { id: 'dn-6', emoji: '🥗', tier: 'unlimited', usd: 4.5, title: 'Тёплый салат с морепродуктами или лососем, рукколой и оливковым маслом', note: 'Лёгкий и насыщающий вечерний выбор', impact: { energy: 24, focus: 30, chill: 36 }, xp: 30 },
+          { id: 'dn-7', emoji: '🧀', tier: 'economy', usd: 1.8, title: 'Запечённый творог или сырники без лишнего сахара с ягодами', note: 'Спокойный вечерний перекус-ужин', impact: { energy: 20, focus: 20, chill: 34 }, xp: 22 }
+        ],
+        snack: [
+          { id: 'sn-1', emoji: '🫐', tier: 'economy', usd: 1.5, title: 'Банан + горсть грецких орехов', note: 'Быстрый ровный заряд без скачков сахара', impact: { energy: 24, focus: 26, chill: 26 }, xp: 18 },
+          { id: 'sn-2', emoji: '🍓', tier: 'optimal', usd: 1.8, title: 'Натуральный йогурт с ягодами и щепоткой корицы', note: 'Освежающий перекус для ясной головы', impact: { energy: 20, focus: 24, chill: 28 }, xp: 18 },
+          { id: 'sn-3', emoji: '🍫', tier: 'economy', usd: 1.4, title: '2 дольки тёмного шоколада + тыквенные семечки', note: 'Помогает переключиться и снизить стресс', impact: { energy: 18, focus: 22, chill: 30 }, xp: 18 },
+          { id: 'sn-4', emoji: '🍏', tier: 'economy', usd: 1.2, title: 'Яблоко или груша + 1 ложка арахисовой пасты', note: 'Хрустящий сытный перекус на пару часов', impact: { energy: 24, focus: 20, chill: 22 }, xp: 18 },
+          { id: 'sn-5', emoji: '🥕', tier: 'economy', usd: 1.3, title: 'Морковные и огуречные палочки с хумусом', note: 'Хруст для концентрации и лёгкости', impact: { energy: 20, focus: 26, chill: 24 }, xp: 18 },
+          { id: 'sn-6', emoji: '🥜', tier: 'optimal', usd: 2.0, title: 'Небольшая горсть миндаля или кешью + киви или мандарин', note: 'Витамины и ровный тонус в середине дня', impact: { energy: 23, focus: 25, chill: 27 }, xp: 20 }
+        ]
+      };
+
+      const SLOT_META = {
+        breakfast: { genitive: 'завтрак', badge: 'Завтрак', colorClass: 'bg-amber-100 text-amber-900 border-amber-200' },
+        lunch: { genitive: 'обед', badge: 'Обед', colorClass: 'bg-blue-100 text-blue-900 border-blue-200' },
+        dinner: { genitive: 'ужин', badge: 'Ужин', colorClass: 'bg-indigo-100 text-indigo-900 border-indigo-200' },
+        snack: { genitive: 'перекус', badge: 'Перекус', colorClass: 'bg-emerald-100 text-emerald-900 border-emerald-200' }
+      };
+
+      const QUICK_FOOD_CHIPS = [
+        { label: '🥚 2 яйца', title: '2 яйца', energy: 14, focus: 24, chill: 10, usd: 0.7, xp: 15 },
+        { label: '🥣 Гречка', title: 'Порция гречки', energy: 26, focus: 12, chill: 14, usd: 0.5, xp: 15 },
+        { label: '🐟 Скумбрия', title: 'Порция скумбрии', energy: 18, focus: 34, chill: 16, usd: 1.6, xp: 22 },
+        { label: '🫐 Ягоды + йогурт', title: 'Йогурт с ягодами', energy: 22, focus: 20, chill: 24, usd: 1.2, xp: 18 },
+        { label: '🥜 Орехи и банан', title: 'Банан с орехами', energy: 24, focus: 22, chill: 24, usd: 1.0, xp: 18 },
+        { label: '🍵 Зелёный чай', title: 'Чашка зелёного чая', energy: 14, focus: 20, chill: 18, usd: 0.4, xp: 10 }
+      ];
+
+      const SCANNER_PLATES = {
+        eggs: { label: '🍳 Яйца и тост', title: '2 яйца и тост с зеленью', energy: 26, focus: 34, chill: 18, usd: 1.8, tip: 'Отличный вариант для фокуса и ровной бодрости.' },
+        fish: { label: '🐟 Скумбрия и гречка', title: 'Скумбрия с гречкой и салатом', energy: 28, focus: 40, chill: 24, usd: 2.6, tip: 'Сильный заряд для памяти и работы мозга на весь день.' },
+        calm: { label: '🥗 Индейка и брокколи', title: 'Индейка с брокколи и гарниром', energy: 24, focus: 24, chill: 36, usd: 3.3, tip: 'Сытный и спокойный вариант для восстановления и сна.' },
+        bowl: { label: '🫐 Йогурт / Овсянка', title: 'Йогурт или овсянка с ягодами и орехами', energy: 24, focus: 24, chill: 28, usd: 1.6, tip: 'Лёгкий сбалансированный заряд без тяжести.' }
+      };
+
+      const VOICE_QUICK_BUTTONS = [
+        { label: '🎲 Что съесть?', query: 'Что мне съесть?' },
+        { label: '🌅 Что на завтрак?', query: 'Что мне съесть на завтрак?' },
+        { label: '☀️ Что на обед?', query: 'Что мне съесть на обед?' },
+        { label: '🌙 Что на ужин?', query: 'Что мне съесть на ужин?' },
+        { label: '🍎 Перекус', query: 'Что съесть на перекус?' }
+      ];
+
+      /**
+       * 3. СОСТОЯНИЕ ПРИЛОЖЕНИЯ
+       */
+      const state = {
+        profile: {
+          sex: 'male',
+          femaleMode: 'standard',
+          age: 25,
+          country: 'US',
+          budgetTier: 'optimal',
+          dailyBudget: 20
+        },
+        scenario: 'balance',
+        activeModal: null,
+        shownDishIds: [],
+        dashboardSlots: [],
+        expandedCardSwaps: {},
+        selectedCardAlts: {},
+        expandedChatSwaps: {},
+        selectedChatAlts: {},
+
+        batteries: { energy: 0, focus: 0, chill: 0 },
+        water: 0,
+        xp: 0,
+        streak: 1,
+        spent: 0,
+        journal: [],
+
+        soundEnabled: true,
+        pendingScan: null,
+
+        chatMessages: [
+          {
+            id: 'msg-intro',
+            role: 'ai',
+            accent: 'violet',
+            headline: 'Гид по вкусному заряду мозга',
+            text: 'Спроси текстом, голосом или кнопкой «Что съесть?», «Что на завтрак?», «Что на обед?», «Что на ужин?» или «Перекус» — каждый раз буду выбирать свежий вариант без повторов за день и давать кнопку «🔄 Чем заменить» с 3 новыми альтернативами.',
+            recommendation: null
+          }
+        ]
+      };
+
+      function openModal(modalId) {
+        if (state.activeModal === 'scanner' && modalId !== 'scanner') {
+          stopCamera();
+        }
+        if (state.activeModal === 'voice' && modalId !== 'voice') {
+          hardStopVoiceSession(false);
+        }
+        state.activeModal = modalId;
+
+        const map = {
+          profile: document.getElementById('modalProfile'),
+          scanner: document.getElementById('modalScanner'),
+          voice: document.getElementById('modalVoice'),
+          reset: document.getElementById('modalReset')
+        };
+
+        Object.keys(map).forEach((key) => {
+          const el = map[key];
+          if (!el) return;
+          if (key === modalId) {
+            el.classList.remove('hidden');
+            el.classList.add('flex');
+          } else {
+            el.classList.add('hidden');
+            el.classList.remove('flex');
+          }
+        });
+      }
+
+      function loadState() {
+        try {
+          const raw = memoryStorage.getItem(STATE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== 'object') return;
+
+          if (parsed.profile && typeof parsed.profile === 'object') {
+            const sex = parsed.profile.sex === 'female' ? 'female' : 'male';
+            const femaleMode = ['standard', 'pregnant', 'lactating'].includes(parsed.profile.femaleMode)
+              ? parsed.profile.femaleMode
+              : 'standard';
+            const country = COUNTRIES[parsed.profile.country] ? parsed.profile.country : 'US';
+            const cfg = COUNTRIES[country];
+            const budgetTier = ['economy', 'optimal', 'unlimited'].includes(parsed.profile.budgetTier)
+              ? parsed.profile.budgetTier
+              : 'optimal';
+            const age = Number(parsed.profile.age);
+
+            state.profile = {
+              sex,
+              femaleMode: sex === 'female' ? femaleMode : 'standard',
+              age: Number.isFinite(age) && age >= 14 && age <= 80 ? age : 25,
+              country,
+              budgetTier,
+              dailyBudget: cfg.budgets[budgetTier]
+            };
+          }
+
+          if (SCENARIOS[parsed.scenario]) state.scenario = parsed.scenario;
+
+          if (parsed.batteries && typeof parsed.batteries === 'object') {
+            state.batteries = {
+              energy: Math.max(0, Math.min(100, Number(parsed.batteries.energy) || 0)),
+              focus: Math.max(0, Math.min(100, Number(parsed.batteries.focus) || 0)),
+              chill: Math.max(0, Math.min(100, Number(parsed.batteries.chill) || 0))
+            };
+          }
+
+          if (typeof parsed.water === 'number') state.water = Math.max(0, Math.min(8, Math.round(parsed.water)));
+          if (typeof parsed.xp === 'number') state.xp = Math.max(0, Math.round(parsed.xp));
+          if (typeof parsed.streak === 'number') state.streak = Math.max(1, Math.round(parsed.streak));
+          if (typeof parsed.spent === 'number') state.spent = Math.max(0, Number(parsed.spent.toFixed(1)));
+          if (Array.isArray(parsed.journal)) {
+            state.journal = parsed.journal.filter((x) => x && typeof x === 'object' && typeof x.title === 'string');
+          }
+          if (Array.isArray(parsed.shownDishIds)) {
+            state.shownDishIds = parsed.shownDishIds.filter((id) => typeof id === 'string').slice(-40);
+          }
+          if (typeof parsed.soundEnabled === 'boolean') state.soundEnabled = parsed.soundEnabled;
+        } catch (e) {}
+      }
+
+      function saveState() {
+        try {
+          memoryStorage.setItem(
+            STATE_KEY,
+            JSON.stringify({
+              profile: state.profile,
+              scenario: state.scenario,
+              batteries: state.batteries,
+              water: state.water,
+              xp: state.xp,
+              streak: state.streak,
+              spent: state.spent,
+              journal: state.journal,
+              shownDishIds: state.shownDishIds.slice(-40),
+              soundEnabled: state.soundEnabled
+            })
+          );
+        } catch (e) {}
+      }
+
+      function getCountry(code = state.profile.country) {
+        return COUNTRIES[code] || COUNTRIES.US;
+      }
+
+      function toLocalPrice(usd, code = state.profile.country) {
+        const c = getCountry(code);
+        const val = usd * c.rate;
+        return c.rate < 2 ? Number(val.toFixed(1)) : Math.round(val);
+      }
+
+      function formatMoney(amount, code = state.profile.country) {
+        const c = getCountry(code);
+        const num = Number(amount) || 0;
+        const str = c.rate < 2 ? num.toFixed(1).replace(/\.0$/, '') : Math.round(num);
+        return ['$', '€'].includes(c.currency) ? `${c.currency}${str}` : `${str} ${c.currency}`;
+      }
+
+      function setCountry(newCode) {
+        if (!COUNTRIES[newCode]) return;
+        const prevCfg = getCountry(state.profile.country);
+        const nextCfg = getCountry(newCode);
+        const ratio = nextCfg.rate / prevCfg.rate;
+
+        state.profile.country = newCode;
+        state.profile.dailyBudget = nextCfg.budgets[state.profile.budgetTier] || nextCfg.budgets.optimal;
+        state.spent = Number((state.spent * ratio).toFixed(nextCfg.rate < 2 ? 1 : 0));
+        state.journal = state.journal.map((item) => ({
+          ...item,
+          cost: Number(((Number(item.cost) || 0) * ratio).toFixed(nextCfg.rate < 2 ? 1 : 0))
+        }));
+
+        saveState();
+        renderDashboard();
+        if (state.activeModal === 'profile') renderProfileModal();
+      }
+
+      /**
+       * 4. ЛОКАЛЬНЫЕ ЗВУКОВЫЕ ЭФФЕКТЫ ДЛЯ КНОПОК (БЕЗ ГОЛОСОВОЙ ОЗВУЧКИ ОТВЕТОВ)
+       */
+      let chimeCtx = null;
+      function playChime(type = 'charge') {
+        if (!state.soundEnabled) return;
+        try {
+          if (!chimeCtx) chimeCtx = new (window.AudioContext || window.webkitAudioContext)();
+          if (chimeCtx.state === 'suspended') chimeCtx.resume();
+          const now = chimeCtx.currentTime;
+          const freqs = type === 'water' ? [523.25, 659.25] : type === 'tap' ? [440] : [523.25, 659.25, 783.99];
+          freqs.forEach((f, idx) => {
+            const osc = chimeCtx.createOscillator();
+            const gain = chimeCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(f, now + idx * 0.055);
+            gain.gain.setValueAtTime(0.05, now + idx * 0.055);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.055 + 0.22);
+            osc.connect(gain);
+            gain.connect(chimeCtx.destination);
+            osc.start(now + idx * 0.055);
+            osc.stop(now + idx * 0.055 + 0.23);
+          });
+        } catch (e) {}
+      }
+
+      /**
+       * 5. ЗАРЯД БАТАРЕЕК, ПАРСЕР ЕДЫ И ЖУРНАЛ
+       */
+      function showXpPopup(text) {
+        const layer = document.getElementById('xpToastLayer');
+        if (!layer) return;
+        const el = document.createElement('div');
+        el.className = 'xp-popup font-metric rounded-full bg-slate-900 px-4 py-1.5 text-xs sm:text-sm font-bold text-white shadow-xl';
+        el.textContent = text;
+        layer.appendChild(el);
+        setTimeout(() => el.remove(), 1200);
+      }
+
+      function addChargeToJournal({ title, energy = 16, focus = 16, chill = 16, cost = 0, xp = 20 }) {
+        const factor = state.profile.sex === 'female' && state.profile.femaleMode !== 'standard' ? 0.9 : 1.0;
+        const de = Math.round(energy * factor);
+        const df = Math.round(focus * factor);
+        const dc = Math.round(chill * factor);
+
+        state.batteries.energy = Math.min(100, state.batteries.energy + de);
+        state.batteries.focus = Math.min(100, state.batteries.focus + df);
+        state.batteries.chill = Math.min(100, state.batteries.chill + dc);
+
+        const gainedXp = xp + (factor < 1 ? 5 : 0);
+        state.xp += gainedXp;
+        state.spent = Number((state.spent + (Number(cost) || 0)).toFixed(1));
+
+        const time = new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+        state.journal.unshift({
+          id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          title,
+          energy: de,
+          focus: df,
+          chill: dc,
+          cost: Number(cost) || 0,
+          xp: gainedXp,
+          time
+        });
+        if (state.journal.length > 30) state.journal.pop();
+
+        playChime('charge');
+        showXpPopup(`+${gainedXp} XP ⚡`);
+        saveState();
+        renderDashboard();
+      }
+
+      function removeJournalItem(id) {
+        const idx = state.journal.findIndex((item) => item.id === id);
+        if (idx === -1) return;
+        const [removed] = state.journal.splice(idx, 1);
+
+        state.batteries.energy = Math.max(0, state.batteries.energy - (Number(removed.energy) || 0));
+        state.batteries.focus = Math.max(0, state.batteries.focus - (Number(removed.focus) || 0));
+        state.batteries.chill = Math.max(0, state.batteries.chill - (Number(removed.chill) || 0));
+        state.spent = Math.max(0, Number((state.spent - (Number(removed.cost) || 0)).toFixed(1)));
+        state.xp = Math.max(0, state.xp - (Number(removed.xp) || 0));
+
+        saveState();
+        renderDashboard();
+        showToast('Запись удалена', '🗑️');
+      }
+
+      function drinkWater() {
+        if (state.water >= 8) {
+          showToast('Все 8 стаканов воды выпиты сегодня! 💧', '🎉');
+          return;
+        }
+        state.water += 1;
+        state.batteries.energy = Math.min(100, state.batteries.energy + 4);
+        state.batteries.chill = Math.min(100, state.batteries.chill + 5);
+        state.xp += 10;
+
+        playChime('water');
+        showXpPopup('+10 XP 💧');
+        saveState();
+        renderDashboard();
+      }
+
+      function parseFoodText(text) {
+        let energy = 0;
+        let focus = 0;
+        let chill = 0;
+        let usd = 0;
+        let hits = 0;
+
+        const rules = [
+          { rx: /яйц|омлет|скрэмбл|яичниц/i, e: 14, f: 24, c: 10, u: 0.7 },
+          { rx: /скумбр|сельдь|селедк|рыб|лосос|тунец|сардин/i, e: 18, f: 34, c: 16, u: 1.8 },
+          { rx: /гречк|овсян|рис|каш|киноа|тост|хлеб/i, e: 26, f: 12, c: 14, u: 0.6 },
+          { rx: /орех|грецк|семечк|тыквен|миндал|авокад/i, e: 14, f: 20, c: 24, u: 0.9 },
+          { rx: /куриц|индейк|мяс|творог|йогурт|сыр/i, e: 20, f: 22, c: 18, u: 1.7 },
+          { rx: /ягод|черник|банан|яблок|салат|овощ|броккол|шпинат/i, e: 14, f: 16, c: 24, u: 0.8 },
+          { rx: /шоколад|какао|чай|кофе/i, e: 14, f: 20, c: 18, u: 0.6 }
+        ];
+
+        rules.forEach((r) => {
+          if (r.rx.test(text)) {
+            hits++;
+            energy += r.e;
+            focus += r.f;
+            chill += r.c;
+            usd += r.u;
+          }
+        });
+
+        if (hits === 0) {
+          energy = 16;
+          focus = 16;
+          chill = 16;
+          usd = 1.6;
+        }
+
+        return {
+          energy: Math.min(45, energy),
+          focus: Math.min(45, focus),
+          chill: Math.min(45, chill),
+          cost: toLocalPrice(usd),
+          xp: Math.min(35, 15 + hits * 5)
+        };
+      }
+
+      /**
+       * 6. ЖИВАЯ РАНДОМИЗАЦИЯ БЛЮД С ПАМЯТЬЮ ПОКАЗАННЫХ И СЪЕДЕННЫХ ЗА ДЕНЬ
+       */
+      function shuffleArray(arr) {
+        const copy = [...arr];
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = copy[i];
+          copy[i] = copy[j];
+          copy[j] = tmp;
+        }
+        return copy;
+      }
+
+      function wasEatenToday(title) {
+        const clean = String(title || '').toLowerCase().trim();
+        if (!clean) return false;
+        const firstPart = clean.split('+')[0].trim();
+        return state.journal.some((entry) => {
+          const jTitle = String(entry.title || '').toLowerCase();
+          return jTitle.includes(clean) || (firstPart.length >= 5 && jTitle.includes(firstPart));
+        });
+      }
+
+      function markDishShown(dishId) {
+        if (!dishId) return;
+        state.shownDishIds = state.shownDishIds.filter((x) => x !== dishId);
+        state.shownDishIds.push(dishId);
+        if (state.shownDishIds.length > 36) {
+          state.shownDishIds = state.shownDishIds.slice(-36);
+        }
+      }
+
+      function scoreDishForContext(dish, budgetTier, priorityKey, lowestKey) {
+        const tierRank = {
+          economy: { economy: 0, optimal: 1, unlimited: 2 },
+          optimal: { optimal: 0, economy: 1, unlimited: 2 },
+          unlimited: { unlimited: 0, optimal: 1, economy: 2 }
+        }[budgetTier] || { optimal: 0, economy: 1, unlimited: 2 };
+
+        const tDiff = Math.abs((tierRank[dish.tier] ?? 1) - 0);
+        const goalBonus = (dish.impact[lowestKey] || 0) + (dish.impact[priorityKey] || 0) * 0.6;
+        const eatenPenalty = wasEatenToday(dish.title) ? -120 : 0;
+        const shownIdx = state.shownDishIds.indexOf(dish.id);
+        const recentPenalty = shownIdx === -1 ? 45 : shownIdx * 4;
+        const jitter = Math.random() * 55;
+
+        return goalBonus + eatenPenalty + recentPenalty + jitter - tDiff * 12;
+      }
+
+      function pickRandomSlotPool(slot, excludeIds = []) {
+        const sc = SCENARIOS[state.scenario] || SCENARIOS.balance;
+        const lowest = getLowestBattery();
+        const pool = MEAL_POOLS[slot] || MEAL_POOLS.lunch;
+        const filtered = pool.filter((d) => !excludeIds.includes(d.id));
+        const candidates = filtered.length > 0 ? filtered : pool;
+
+        const ranked = shuffleArray(candidates).sort(
+          (a, b) =>
+            scoreDishForContext(b, state.profile.budgetTier, sc.priorityKey, lowest.key) -
+            scoreDishForContext(a, state.profile.budgetTier, sc.priorityKey, lowest.key)
+        );
+
+        return ranked;
+      }
+
+      function generateDashboardCards(forceNew = false) {
+        if (!forceNew && Array.isArray(state.dashboardSlots) && state.dashboardSlots.length === 3) {
+          return state.dashboardSlots;
+        }
+
+        const chosenSlots = shuffleArray(['breakfast', 'lunch', 'dinner', 'snack']).slice(0, 3);
+        const usedIds = [];
+        const cards = chosenSlots.map((slot) => {
+          const ranked = pickRandomSlotPool(slot, usedIds);
+          const mainDish = ranked[0] || MEAL_POOLS.lunch[0];
+          usedIds.push(mainDish.id);
+          markDishShown(mainDish.id);
+
+          const altPool = ranked.slice(1).concat(
+            shuffleArray((MEAL_POOLS[slot] || []).filter((d) => d.id !== mainDish.id && !usedIds.includes(d.id)))
+          );
+
+          const uniqueAlts = [];
+          const seenAltIds = new Set([mainDish.id]);
+          for (const item of altPool) {
+            if (!seenAltIds.has(item.id) && uniqueAlts.length < 3) {
+              seenAltIds.add(item.id);
+              uniqueAlts.push(item);
+            }
+          }
+
+          return {
+            id: `dash-${slot}-${mainDish.id}`,
+            slot,
+            mainDish,
+            alternatives: uniqueAlts
+          };
+        });
+
+        state.dashboardSlots = cards;
+        saveState();
+        return cards;
+      }
+
+      function detectMealSlotFromText(queryText) {
+        const q = queryText.toLowerCase();
+        if (/завтрак|утром|с утра|проснул/i.test(q)) return 'breakfast';
+        if (/обед|дн[её]м|в полдень/i.test(q)) return 'lunch';
+        if (/ужин|вечер|на ночь|перед сном|спать/i.test(q)) return 'dinner';
+        if (/перекус|между|погрызть|лёгк|легк/i.test(q)) return 'snack';
+
+        // Если просто спросили «что съесть?» — выбираем случайно из всех приёмов пищи,
+        // чтобы каждый ответ был разнообразным
+        return shuffleArray(['breakfast', 'lunch', 'dinner', 'snack'])[0];
+      }
+
+      function buildRandomMealRecommendation(queryText) {
+        const slot = detectMealSlotFromText(queryText);
+        const slotMeta = SLOT_META[slot] || SLOT_META.lunch;
+        const cfg = getCountry(state.profile.country);
+        const sc = SCENARIOS[state.scenario] || SCENARIOS.balance;
+        const lowest = getLowestBattery();
+        const budgetMult = state.profile.budgetTier === 'economy' ? 0.88 : state.profile.budgetTier === 'unlimited' ? 1.25 : 1.0;
+
+        const ranked = pickRandomSlotPool(slot, []);
+        const chosenMain = ranked[0] || MEAL_POOLS.lunch[0];
+        markDishShown(chosenMain.id);
+
+        const rawAlts = ranked
+          .filter((d) => d.id !== chosenMain.id)
+          .slice(0, 3);
+
+        const alternatives = rawAlts.map((alt, idx) => ({
+          id: `${chosenMain.id}-alt-${idx}-${Date.now()}`,
+          emoji: alt.emoji,
+          title: alt.title,
+          note: alt.note,
+          cost: toLocalPrice(alt.usd * budgetMult, state.profile.country),
+          impact: alt.impact,
+          xp: alt.xp
+        }));
+
+        const mainCost = toLocalPrice(chosenMain.usd * budgetMult, state.profile.country);
+
+        let statusNote = '';
+        if (state.profile.sex === 'female' && state.profile.femaleMode === 'pregnant') {
+          statusNote = ' Учтён статус «Беременность» — бережный заряд без лишней нагрузки.';
+        } else if (state.profile.sex === 'female' && state.profile.femaleMode === 'lactating') {
+          statusNote = ' Учтён статус «ГВ» — не забудь добавить стакан воды.';
+        }
+
+        const eatenCount = state.journal.length;
+        const historyNote = eatenCount > 0
+          ? ` Свежий рандом с учётом твоего журнала за сегодня (${eatenCount} записей) и прошлых подсказок.`
+          : ' Свежий рандомный подбор под твой текущий день и бюджет.';
+
+        const completeText =
+          `На ${slotMeta.genitive} в сценарии «${sc.title}» (приоритет: ${lowest.name}) сегодня выпадает: ` +
+          `${chosenMain.title} (~${formatMoney(mainCost)}). ${chosenMain.note}.${historyNote}${statusNote} ` +
+          `Нажми «🔄 Чем заменить», чтобы открыть 3 других варианта (${cfg.stores}).`;
+
+        return {
+          slot,
+          emoji: chosenMain.emoji,
+          tag: `${slotMeta.badge} • Рандом`,
+          title: chosenMain.title,
+          why: chosenMain.note,
+          cost: mainCost,
+          impact: chosenMain.impact,
+          xp: chosenMain.xp,
+          alternatives,
+          completeText
+        };
+      }
+
+      /**
+       * 7. РУЧНОЙ ГОЛОСОВОЙ ВВОД (БЕЗ ГОЛОСОВОЙ ОЗВУЧКИ И БЕЗ АВТО-ПЕРЕЗАПУСКА)
+       */
+      let activeRecognition = null;
+      let isListeningNow = false;
+      let interimBuffer = '';
+      let finalBuffer = '';
+      let pauseSubmitTimer = null;
+
+      let eqAudioCtx = null;
+      let eqStream = null;
+      let eqInterval = null;
+
+      function setVoiceStatus(caption, subtitle) {
+        const cap = document.getElementById('voiceStateCaption');
+        const sub = document.getElementById('voiceLiveSubtitle');
+        if (cap && caption !== null) cap.textContent = caption;
+        if (sub && subtitle !== null) sub.textContent = subtitle;
+      }
+
+      function refreshMicBtn() {
+        const label = document.getElementById('btnMicActionText');
+        const halo = document.getElementById('micHaloRing');
+        if (isListeningNow) {
+          if (label) label.textContent = 'Готово — отправить фразу';
+          halo?.classList.remove('hidden');
+        } else {
+          if (label) label.textContent = 'Нажать и продиктовать';
+          halo?.classList.add('hidden');
+        }
+      }
+
+      async function startEqBars() {
+        stopEqBars();
+        const bars = document.querySelectorAll('#voiceEqBars .v-bar');
+        let analyser = null;
+        let bins = null;
+
+        try {
+          if (window.isSecureContext && navigator.mediaDevices?.getUserMedia) {
+            eqStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+            eqAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (eqAudioCtx.state === 'suspended') await eqAudioCtx.resume();
+            const src = eqAudioCtx.createMediaStreamSource(eqStream);
+            analyser = eqAudioCtx.createAnalyser();
+            analyser.fftSize = 64;
+            src.connect(analyser);
+            bins = new Uint8Array(analyser.frequencyBinCount);
+          }
+        } catch (e) {
+          analyser = null;
+        }
+
+        let tick = 0;
+        eqInterval = setInterval(() => {
+          if (!isListeningNow) return;
+          tick += 0.35;
+          if (analyser && bins) {
+            analyser.getByteFrequencyData(bins);
+            bars.forEach((bar, i) => {
+              const v = bins[i + 2] || 0;
+              const h = Math.max(10, Math.round((v / 255) * 34));
+              bar.style.height = `${h}px`;
+              bar.style.backgroundColor = v > 22 ? '#4F46E5' : '#A5B4FC';
+            });
+          } else {
+            bars.forEach((bar, i) => {
+              const wave = Math.abs(Math.sin(tick + i * 0.45));
+              const h = Math.max(10, Math.round(10 + wave * 22));
+              bar.style.height = `${h}px`;
+              bar.style.backgroundColor = '#4F46E5';
+            });
+          }
+        }, 75);
+      }
+
+      function stopEqBars() {
+        if (eqInterval) {
+          clearInterval(eqInterval);
+          eqInterval = null;
+        }
+        if (eqStream) {
+          try {
+            eqStream.getTracks().forEach((t) => t.stop());
+          } catch (e) {}
+          eqStream = null;
+        }
+        if (eqAudioCtx) {
+          try {
+            eqAudioCtx.close();
+          } catch (e) {}
+          eqAudioCtx = null;
+        }
+        document.querySelectorAll('#voiceEqBars .v-bar').forEach((bar) => {
+          bar.style.height = '10px';
+          bar.style.backgroundColor = '#CBD5E1';
+        });
+      }
+
+      function resetSpeechInstance() {
+        clearTimeout(pauseSubmitTimer);
+        pauseSubmitTimer = null;
+
+        if (activeRecognition) {
+          try {
+            activeRecognition.onstart = null;
+            activeRecognition.onresult = null;
+            activeRecognition.onerror = null;
+            activeRecognition.onend = null;
+            activeRecognition.abort();
+          } catch (e) {}
+          activeRecognition = null;
+        }
+      }
+
+      function hardStopVoiceSession(submitCapturedText) {
+        const phrase = `${finalBuffer} ${interimBuffer}`.trim();
+        finalBuffer = '';
+        interimBuffer = '';
+        isListeningNow = false;
+
+        resetSpeechInstance();
+        stopEqBars();
+        refreshMicBtn();
+
+        if (submitCapturedText && phrase) {
+          setVoiceStatus('Фраза получена ✓ — микрофон выключен', `Распознано: «${phrase}»`);
+          handleCoachMessage(phrase);
+        } else {
+          setVoiceStatus('Нажми микрофон или спроси «что съесть?»', 'Распознано: ...');
+        }
+      }
+
+      function startNewSpeechTurn() {
+        resetSpeechInstance();
+        finalBuffer = '';
+        interimBuffer = '';
+
+        const SpeechAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechAPI) {
+          isListeningNow = false;
+          refreshMicBtn();
+          setVoiceStatus('Голос недоступен в этом окне — напиши вопрос ниже 👇', 'Распознано: ...');
+          document.getElementById('inputVoiceTextFallback')?.focus();
+          return;
+        }
+
+        const rec = new SpeechAPI();
+        rec.lang = 'ru-RU';
+        rec.interimResults = true;
+        rec.continuous = false;
+        rec.maxAlternatives = 1;
+        activeRecognition = rec;
+
+        isListeningNow = true;
+        refreshMicBtn();
+        setVoiceStatus('🎙️ Слушаю... говорите', 'Распознано: ...');
+        startEqBars();
+
+        rec.onstart = function () {
+          if (activeRecognition !== rec) return;
+          isListeningNow = true;
+          refreshMicBtn();
+        };
+
+        rec.onresult = function (ev) {
+          if (activeRecognition !== rec) return;
+          let interim = '';
+          let finalPart = '';
+
+          for (let i = ev.resultIndex; i < ev.results.length; i++) {
+            const piece = ev.results[i][0].transcript;
+            if (ev.results[i].isFinal) finalPart += piece + ' ';
+            else interim += piece;
+          }
+
+          if (finalPart) finalBuffer += finalPart;
+          interimBuffer = interim;
+
+          const liveText = `${finalBuffer}${interimBuffer}`.trim();
+          if (liveText) {
+            setVoiceStatus('🎙️ Распознаю речь...', `Распознано: «${liveText}»`);
+            clearTimeout(pauseSubmitTimer);
+            pauseSubmitTimer = setTimeout(() => {
+              if (isListeningNow && activeRecognition === rec) {
+                hardStopVoiceSession(true);
+              }
+            }, 1350);
+          }
+        };
+
+        rec.onerror = function () {
+          if (activeRecognition !== rec) return;
+          const captured = `${finalBuffer} ${interimBuffer}`.trim();
+          if (captured) {
+            hardStopVoiceSession(true);
+            return;
+          }
+          isListeningNow = false;
+          finalBuffer = '';
+          interimBuffer = '';
+          resetSpeechInstance();
+          stopEqBars();
+          refreshMicBtn();
+          setVoiceStatus('Запись остановлена — нажми микрофон или напиши ниже', 'Распознано: ...');
+        };
+
+        rec.onend = function () {
+          if (activeRecognition !== rec) return;
+          const captured = `${finalBuffer} ${interimBuffer}`.trim();
+          if (captured) {
+            hardStopVoiceSession(true);
+          } else {
+            isListeningNow = false;
+            finalBuffer = '';
+            interimBuffer = '';
+            resetSpeechInstance();
+            stopEqBars();
+            refreshMicBtn();
+            setVoiceStatus('Микрофон остановлен — нажми для новой фразы', 'Распознано: ...');
+          }
+        };
+
+        try {
+          rec.start();
+        } catch (e) {
+          isListeningNow = false;
+          finalBuffer = '';
+          interimBuffer = '';
+          resetSpeechInstance();
+          stopEqBars();
+          refreshMicBtn();
+          setVoiceStatus('Не удалось запустить микрофон — напиши вопрос ниже 👇', 'Распознано: ...');
+        }
+      }
+
+      function handleCoachMessage(rawText) {
+        const text = rawText.trim();
+        if (!text) return;
+
+        if (isListeningNow) {
+          isListeningNow = false;
+          finalBuffer = '';
+          interimBuffer = '';
+          resetSpeechInstance();
+          stopEqBars();
+          refreshMicBtn();
+        }
+
+        state.chatMessages.push({
+          id: `u-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+          role: 'user',
+          text,
+          recommendation: null
+        });
+        renderCoachFeed();
+
+        const isMealQuestion =
+          /(что.*(съесть|поесть|приготовить|выбрать|взять|перекусить)|завтрак|обед|ужин|перекус|замен|вариант|рандом|ещё|еще)/i.test(text);
+
+        let prefixLogText = '';
+        if (!isMealQuestion) {
+          const parsed = parseFoodText(text);
+          addChargeToJournal({ title: text, ...parsed });
+          prefixLogText = `Записал «${text}» в журнал (+${parsed.xp} XP). `;
+        }
+
+        const recommendation = buildRandomMealRecommendation(text);
+        const replyText = prefixLogText + recommendation.completeText;
+        const accentPalette = ['indigo', 'emerald', 'amber', 'rose'];
+        const accent = accentPalette[state.chatMessages.length % accentPalette.length];
+
+        const msgId = `a-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`;
+        state.chatMessages.push({
+          id: msgId,
+          role: 'ai',
+          accent,
+          headline: `${recommendation.emoji} ${recommendation.tag}`,
+          text: replyText,
+          recommendation: isMealQuestion ? recommendation : null
+        });
+        renderCoachFeed();
+      }
+
+      /**
+       * 8. 100% ЛОКАЛЬНЫЙ СКАНЕР ТАРЕЛКИ (КАМЕРА + ФОТО + ВЫБОР ТИПА ТАРЕЛКИ)
+       */
+      let camStream = null;
+      let camFacing = 'environment';
+
+      async function startCamera() {
+        if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
+          showToast('Камера доступна по HTTPS — выбери фото или тарелку ниже', '🖼️');
+          return;
+        }
+        stopCamera();
+        try {
+          camStream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { ideal: camFacing }, width: { ideal: 1280 }, height: { ideal: 720 } },
+            audio: false
+          });
+          const v = document.getElementById('camVideoFeed');
+          if (v) v.srcObject = camStream;
+          document.getElementById('camPreviewBox')?.classList.remove('hidden');
+        } catch (e) {
+          showToast('Нет доступа к камере — выбери фото или тарелку ниже', '🖼️');
+        }
+      }
+
+      function stopCamera() {
+        if (camStream) {
+          try {
+            camStream.getTracks().forEach((t) => t.stop());
+          } catch (e) {}
+          camStream = null;
+        }
+        document.getElementById('camPreviewBox')?.classList.add('hidden');
+      }
+
+      function capturePhoto() {
+        const v = document.getElementById('camVideoFeed');
+        if (!v || !v.videoWidth) return;
+        const c = document.createElement('canvas');
+        const scale = Math.min(1, 900 / Math.max(v.videoWidth, v.videoHeight));
+        c.width = Math.round(v.videoWidth * scale);
+        c.height = Math.round(v.videoHeight * scale);
+        c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+        const url = c.toDataURL('image/jpeg', 0.85);
+        stopCamera();
+        openLocalScanWithImage(url, 'eggs');
+      }
+
+      function handlePhotoUpload(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function () {
+          const img = new Image();
+          img.onload = function () {
+            const c = document.createElement('canvas');
+            const scale = Math.min(1, 900 / Math.max(img.width, img.height));
+            c.width = Math.round(img.width * scale);
+            c.height = Math.round(img.height * scale);
+            c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+            openLocalScanWithImage(c.toDataURL('image/jpeg', 0.85), 'fish');
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function openLocalScanWithImage(dataUrl, plateKey) {
+        const box = document.getElementById('scanAnalysisBox');
+        const img = document.getElementById('scanPhotoImg');
+        const spinner = document.getElementById('scanSpinner');
+        const card = document.getElementById('scanResultCard');
+        const sel = document.getElementById('selectScanPlateType');
+
+        if (img) img.src = dataUrl;
+        if (sel) sel.value = SCANNER_PLATES[plateKey] ? plateKey : 'eggs';
+        box?.classList.remove('hidden');
+        spinner?.classList.remove('hidden');
+        card?.classList.add('hidden');
+
+        applyScanPlateKey(sel ? sel.value : 'eggs');
+        setTimeout(() => {
+          spinner?.classList.add('hidden');
+          renderScanCard();
+        }, 180);
+      }
+
+      function applyScanPlateKey(plateKey) {
+        const tpl = SCANNER_PLATES[plateKey] || SCANNER_PLATES.eggs;
+        state.pendingScan = {
+          plateKey,
+          title: tpl.title,
+          energy: tpl.energy,
+          focus: tpl.focus,
+          chill: tpl.chill,
+          cost: toLocalPrice(tpl.usd),
+          tip: tpl.tip
+        };
+      }
+
+      function renderScanCard() {
+        const card = document.getElementById('scanResultCard');
+        if (!card || !state.pendingScan) return;
+        const s = state.pendingScan;
+        card.classList.remove('hidden');
+        document.getElementById('scanFoodTitle').textContent = s.title;
+        document.getElementById('scanFoodCost').textContent = `~${formatMoney(s.cost)}`;
+        document.getElementById('scanFoodTip').textContent = s.tip;
+
+        document.getElementById('scanBatteriesPreview').innerHTML = `
+          <div class="rounded-2xl bg-amber-50 border border-amber-200/70 p-2.5">
+            <div class="text-[11px] font-bold text-amber-800">⚡ Энергия</div>
+            <div class="font-metric text-base font-bold text-amber-600">+${Math.round(Number(s.energy) || 20)}%</div>
+          </div>
+          <div class="rounded-2xl bg-blue-50 border border-blue-200/70 p-2.5">
+            <div class="text-[11px] font-bold text-blue-800">🎯 Фокус</div>
+            <div class="font-metric text-base font-bold text-blue-600">+${Math.round(Number(s.focus) || 20)}%</div>
+          </div>
+          <div class="rounded-2xl bg-emerald-50 border border-emerald-200/70 p-2.5">
+            <div class="text-[11px] font-bold text-emerald-800">🛡️ Антистресс</div>
+            <div class="font-metric text-base font-bold text-emerald-600">+${Math.round(Number(s.chill) || 20)}%</div>
+          </div>
+        `;
+      }
+
+      /**
+       * 9. ОТРИСОВКА ИНТЕРФЕЙСА, ЦВЕТНОЙ ТИПОГРАФИКИ И КАРТОЧЕК «🔄 ЧЕМ ЗАМЕНИТЬ»
+       */
+      let toastTimer = null;
+      function showToast(text, icon = '⚡') {
+        const banner = document.getElementById('toastBanner');
+        const txt = document.getElementById('toastText');
+        const ic = document.getElementById('toastIcon');
+        if (!banner || !txt) return;
+        txt.textContent = text;
+        if (ic) ic.textContent = icon;
+        banner.classList.remove('opacity-0', 'translate-y-3', 'pointer-events-none');
+        banner.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          banner.classList.remove('opacity-100', 'translate-y-0');
+          banner.classList.add('opacity-0', 'translate-y-3', 'pointer-events-none');
+        }, 2300);
+      }
+
+      function getLowestBattery() {
+        const sc = SCENARIOS[state.scenario] || SCENARIOS.balance;
+        const list = [
+          { key: 'energy', name: 'Энергия ⚡', val: state.batteries.energy },
+          { key: 'focus', name: 'Фокус 🎯', val: state.batteries.focus },
+          { key: 'chill', name: 'Антистресс 🛡️', val: state.batteries.chill }
+        ];
+        list.sort((a, b) => {
+          const ae = a.key === sc.priorityKey ? a.val - 12 : a.val;
+          const be = b.key === sc.priorityKey ? b.val - 12 : b.val;
+          return ae - be;
+        });
+        return list[0];
+      }
+
+      function renderProfileModal() {
+        const p = state.profile;
+        const cfg = getCountry(p.country);
+
+        const btnMale = document.getElementById('btnProfMale');
+        const btnFemale = document.getElementById('btnProfFemale');
+        const fBox = document.getElementById('femaleModeBox');
+
+        if (btnMale) {
+          btnMale.className = `tap-btn rounded-2xl p-4 border-2 text-left cursor-pointer ${
+            p.sex === 'male' ? 'border-blue-600 bg-blue-50/70 shadow-xs' : 'border-slate-200 bg-white hover:border-blue-300'
+          }`;
+        }
+        if (btnFemale) {
+          btnFemale.className = `tap-btn rounded-2xl p-4 border-2 text-left cursor-pointer ${
+            p.sex === 'female' ? 'border-emerald-600 bg-emerald-50/70 shadow-xs' : 'border-slate-200 bg-white hover:border-emerald-300'
+          }`;
+        }
+
+        if (fBox) {
+          if (p.sex === 'female') {
+            fBox.classList.remove('hidden');
+            const fBtns = document.getElementById('femaleModeButtons');
+            if (fBtns) {
+              fBtns.innerHTML = '';
+              [
+                { id: 'standard', title: '✨ Стандарт', sub: 'Обычный режим' },
+                { id: 'pregnant', title: '🤰 Беременность', sub: 'Особый статус' },
+                { id: 'lactating', title: '🤱 ГВ', sub: 'Особый статус' }
+              ].forEach((m) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `tap-btn text-left rounded-xl p-2.5 border-2 cursor-pointer ${
+                  p.femaleMode === m.id
+                    ? 'border-emerald-600 bg-white text-emerald-950 shadow-xs'
+                    : 'border-transparent bg-white/70 text-slate-700 hover:bg-white'
+                }`;
+                btn.innerHTML = `<div class="text-xs font-extrabold">${m.title}</div><div class="text-[11px] text-slate-500">${m.sub}</div>`;
+                btn.addEventListener('click', (e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  state.profile.femaleMode = m.id;
+                  saveState();
+                  renderProfileModal();
+                  renderDashboard();
+                });
+                fBtns.appendChild(btn);
+              });
+            }
+          } else {
+            fBox.classList.add('hidden');
+          }
+        }
+
+        const ageSlider = document.getElementById('profAgeSlider');
+        const ageLabel = document.getElementById('profAgeLabel');
+        if (ageSlider) ageSlider.value = String(p.age);
+        if (ageLabel) ageLabel.textContent = `${p.age} лет`;
+
+        document.getElementById('profStoresHint').textContent = cfg.stores;
+        const cGrid = document.getElementById('profCountryGrid');
+        if (cGrid) {
+          cGrid.innerHTML = '';
+          Object.values(COUNTRIES).forEach((c) => {
+            const active = c.code === p.country;
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `tap-btn rounded-2xl p-3 border-2 text-left cursor-pointer ${
+              active ? 'border-blue-600 bg-blue-50/70 shadow-xs' : 'border-slate-200 bg-white hover:border-blue-300'
+            }`;
+            btn.innerHTML = `
+              <div class="flex items-center justify-between">
+                <span class="text-xl">${c.flag}</span>
+                <span class="font-metric rounded-md bg-slate-100 px-1.5 py-0.5 text-[11px] font-bold text-slate-800">${c.currency}</span>
+              </div>
+              <div class="mt-1.5 text-xs font-extrabold text-slate-900">${c.name}</div>
+              <div class="text-[10px] text-slate-500 truncate">${c.stores}</div>
+            `;
+            btn.addEventListener('click', (e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              setCountry(c.code);
+            });
+            cGrid.appendChild(btn);
+          });
+        }
+
+        const bGrid = document.getElementById('profBudgetTierGrid');
+        if (bGrid) {
+          bGrid.innerHTML = '';
+          [
+            { id: 'economy', emoji: '💡', title: 'Эконом', val: cfg.budgets.economy },
+            { id: 'optimal', emoji: '⭐', title: 'Оптимальный', val: cfg.budgets.optimal },
+            { id: 'unlimited', emoji: '💎', title: 'Без ограничений', val: cfg.budgets.unlimited }
+          ].forEach((t) => {
+            const active = p.budgetTier === t.id;
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `tap-btn rounded-2xl p-3.5 border-2 text-left cursor-pointer ${
+              active ? 'border-emerald-600 bg-emerald-50/70' : 'border-slate-200 bg-white hover:border-emerald-300'
+            }`;
+            btn.innerHTML = `
+              <div class="flex items-center justify-between">
+                <span class="text-lg">${t.emoji}</span>
+                <span class="font-metric text-xs font-bold text-emerald-700">${formatMoney(t.val)}/день</span>
+              </div>
+              <div class="mt-1 text-xs font-extrabold text-slate-900">${t.title}</div>
+            `;
+            btn.addEventListener('click', (e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              state.profile.budgetTier = t.id;
+              state.profile.dailyBudget = t.val;
+              saveState();
+              renderProfileModal();
+              renderDashboard();
+            });
+            bGrid.appendChild(btn);
+          });
+        }
+      }
+
+      function renderCoachFeed() {
+        const feed = document.getElementById('coachMessagesFeed');
+        if (!feed) return;
+        feed.innerHTML = '';
+
+        const accentStyles = {
+          indigo: {
+            border: 'border-indigo-200',
+            badge: 'bg-indigo-100 text-indigo-800',
+            title: 'text-indigo-950'
+          },
+          emerald: {
+            border: 'border-emerald-200',
+            badge: 'bg-emerald-100 text-emerald-800',
+            title: 'text-emerald-950'
+          },
+          amber: {
+            border: 'border-amber-200',
+            badge: 'bg-amber-100 text-amber-800',
+            title: 'text-amber-950'
+          },
+          rose: {
+            border: 'border-rose-200',
+            badge: 'bg-rose-100 text-rose-800',
+            title: 'text-rose-950'
+          },
+          violet: {
+            border: 'border-violet-200',
+            badge: 'bg-violet-100 text-violet-800',
+            title: 'text-violet-950'
+          }
+        };
+
+        state.chatMessages.slice(-10).forEach((msg) => {
+          const isUser = msg.role === 'user';
+          const wrap = document.createElement('div');
+          wrap.className = isUser ? 'flex justify-end' : 'flex flex-col items-start space-y-2';
+
+          if (isUser) {
+            const bubble = document.createElement('div');
+            bubble.className = 'max-w-[82%] rounded-2xl rounded-br-xs bg-gradient-to-r from-blue-600 to-indigo-600 px-4 py-2.5 text-xs sm:text-sm font-bold text-white shadow-xs';
+            bubble.textContent = msg.text;
+            wrap.appendChild(bubble);
+          } else {
+            const palette = accentStyles[msg.accent] || accentStyles.indigo;
+            const textBox = document.createElement('div');
+            textBox.className = `max-w-[95%] rounded-2xl rounded-bl-xs bg-white border ${palette.border} px-4 py-3 shadow-2xs space-y-1.5`;
+
+            if (msg.headline) {
+              const h = document.createElement('div');
+              h.className = `font-metric inline-block rounded-lg px-2.5 py-0.5 text-[11px] font-bold ${palette.badge}`;
+              h.textContent = msg.headline;
+              textBox.appendChild(h);
+            }
+
+            const p = document.createElement('p');
+            p.className = 'text-xs sm:text-sm font-medium text-slate-700 leading-relaxed';
+            p.textContent = msg.text;
+            textBox.appendChild(p);
+            wrap.appendChild(textBox);
+          }
+
+          if (!isUser && msg.recommendation) {
+            const rec = msg.recommendation;
+            const chosenAltId = state.selectedChatAlts[msg.id] || null;
+            const activeAlt = chosenAltId ? rec.alternatives.find((a) => a.id === chosenAltId) : null;
+            const swapsShown = Boolean(state.expandedChatSwaps[msg.id]);
+
+            const displayTitle = activeAlt ? activeAlt.title : rec.title;
+            const displayCost = activeAlt ? activeAlt.cost : rec.cost;
+            const displayImpact = activeAlt ? activeAlt.impact : rec.impact;
+            const displayXp = activeAlt ? activeAlt.xp : rec.xp;
+            const displaySub = activeAlt ? activeAlt.note : rec.why;
+
+            const card = document.createElement('div');
+            card.className = 'w-full max-w-[95%] rounded-2xl border-2 border-indigo-200/80 bg-gradient-to-br from-white via-blue-50/25 to-emerald-50/35 p-4 shadow-sm space-y-2.5';
+
+            card.innerHTML = `
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-metric rounded-lg bg-indigo-100 px-2.5 py-0.5 text-[11px] font-bold text-indigo-800">${rec.emoji} ${rec.tag}${activeAlt ? ' • Замена' : ''}</span>
+                <span class="font-metric rounded-lg bg-amber-100 px-2.5 py-0.5 text-xs font-bold text-amber-900">~${formatMoney(displayCost)}</span>
+              </div>
+              <div class="font-editorial text-base sm:text-lg font-bold text-slate-900 leading-snug">${displayTitle}</div>
+              <div class="text-xs italic font-medium text-slate-600 leading-relaxed">${displaySub}</div>
+              <div class="font-metric flex flex-wrap gap-1.5 text-[11px] font-bold">
+                <span class="rounded-md bg-amber-100 text-amber-800 px-2 py-0.5">⚡ +${displayImpact.energy}%</span>
+                <span class="rounded-md bg-blue-100 text-blue-800 px-2 py-0.5">🎯 +${displayImpact.focus}%</span>
+                <span class="rounded-md bg-emerald-100 text-emerald-800 px-2 py-0.5">🛡️ +${displayImpact.chill}%</span>
+              </div>
+            `;
+
+            const actionsRow = document.createElement('div');
+            actionsRow.className = 'flex flex-wrap gap-2 pt-0.5';
+
+            const addBtn = document.createElement('button');
+            addBtn.type = 'button';
+            addBtn.className = 'tap-btn rounded-xl bg-slate-900 hover:bg-blue-600 px-3.5 py-2 text-xs font-extrabold text-white cursor-pointer';
+            addBtn.textContent = `+ Зарядить (+${displayXp} XP)`;
+            addBtn.addEventListener('click', (e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              addChargeToJournal({
+                title: displayTitle,
+                energy: displayImpact.energy,
+                focus: displayImpact.focus,
+                chill: displayImpact.chill,
+                cost: displayCost,
+                xp: displayXp
+              });
+              showToast(`Добавлено: ${displayTitle}`, '⚡');
+            });
+
+            const swapBtn = document.createElement('button');
+            swapBtn.type = 'button';
+            swapBtn.className = 'tap-btn rounded-xl bg-violet-100 hover:bg-violet-200 border border-violet-300 px-3.5 py-2 text-xs font-extrabold text-violet-900 cursor-pointer';
+            swapBtn.textContent = swapsShown ? '▲ Скрыть замены' : '🔄 Чем заменить';
+            swapBtn.addEventListener('click', (e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              state.expandedChatSwaps[msg.id] = !state.expandedChatSwaps[msg.id];
+              renderCoachFeed();
+            });
+
+            const rerollBtn = document.createElement('button');
+            rerollBtn.type = 'button';
+            rerollBtn.className = 'tap-btn rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-3 py-2 text-xs font-extrabold text-emerald-800 cursor-pointer';
+            rerollBtn.textContent = '🎲 Другой рандом';
+            rerollBtn.addEventListener('click', (e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              const nextRec = buildRandomMealRecommendation(rec.slot);
+              msg.recommendation = nextRec;
+              msg.text = nextRec.completeText;
+              msg.headline = `${nextRec.emoji} ${nextRec.tag}`;
+              state.selectedChatAlts[msg.id] = null;
+              renderCoachFeed();
+            });
+
+            actionsRow.appendChild(addBtn);
+            actionsRow.appendChild(swapBtn);
+            actionsRow.appendChild(rerollBtn);
+            card.appendChild(actionsRow);
+
+            if (swapsShown) {
+              const altsBox = document.createElement('div');
+              altsBox.className = 'mt-2 pt-2.5 border-t border-indigo-100 space-y-1.5';
+
+              const head = document.createElement('div');
+              head.className = 'font-metric text-[11px] font-bold text-violet-600 uppercase tracking-wider';
+              head.textContent = '3 взаимозаменяемых варианта на выбор:';
+              altsBox.appendChild(head);
+
+              const mainOptBtn = document.createElement('button');
+              mainOptBtn.type = 'button';
+              const isMainActive = !activeAlt;
+              mainOptBtn.className = `tap-btn w-full rounded-xl border p-2.5 text-left flex items-center justify-between gap-2 cursor-pointer ${
+                isMainActive ? 'border-indigo-600 bg-indigo-50/80' : 'border-slate-200 bg-white hover:bg-indigo-50/40'
+              }`;
+              mainOptBtn.innerHTML = `
+                <div class="min-w-0">
+                  <div class="text-xs font-extrabold text-slate-900 truncate">✦ ${rec.emoji} ${rec.title}</div>
+                  <div class="text-[11px] italic text-slate-500 truncate">Текущий основной вариант</div>
+                </div>
+                <span class="font-metric text-xs font-bold text-indigo-800 shrink-0">~${formatMoney(rec.cost)}</span>
+              `;
+              mainOptBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                state.selectedChatAlts[msg.id] = null;
+                renderCoachFeed();
+              });
+              altsBox.appendChild(mainOptBtn);
+
+              rec.alternatives.forEach((alt) => {
+                const isSelected = chosenAltId === alt.id;
+                const altBtn = document.createElement('button');
+                altBtn.type = 'button';
+                altBtn.className = `tap-btn w-full rounded-xl border p-2.5 text-left flex items-center justify-between gap-2 cursor-pointer ${
+                  isSelected ? 'border-emerald-600 bg-emerald-50/90' : 'border-slate-200 bg-white hover:bg-emerald-50/40'
+                }`;
+                altBtn.innerHTML = `
+                  <div class="min-w-0">
+                    <div class="text-xs font-extrabold text-slate-900 truncate">${isSelected ? '✓ ' : ''}${alt.emoji || '🍽️'} ${alt.title}</div>
+                    <div class="text-[11px] text-slate-500 truncate">${alt.note}</div>
+                  </div>
+                  <span class="font-metric text-xs font-bold text-emerald-700 shrink-0">~${formatMoney(alt.cost)}</span>
+                `;
+                altBtn.addEventListener('click', (e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  state.selectedChatAlts[msg.id] = alt.id;
+                  renderCoachFeed();
+                });
+                altsBox.appendChild(altBtn);
+              });
+
+              card.appendChild(altsBox);
+            }
+
+            wrap.appendChild(card);
+          }
+
+          feed.appendChild(wrap);
+        });
+
+        feed.scrollTop = feed.scrollHeight;
+      }
+
+      function renderDashboard() {
+        const p = state.profile;
+        const cfg = getCountry(p.country);
+        const sc = SCENARIOS[state.scenario] || SCENARIOS.balance;
+
+        document.getElementById('headerCountryPillText').textContent = `${cfg.flag} ${cfg.name} (${cfg.currency})`;
+
+        const tierTitle = { economy: 'Эконом', optimal: 'Оптимальный', unlimited: 'Без ограничений' }[p.budgetTier] || 'Оптимальный';
+        let sexTitle = p.sex === 'male' ? 'М' : 'Ж';
+        if (p.sex === 'female') {
+          if (p.femaleMode === 'pregnant') sexTitle = 'Ж • Беременность';
+          else if (p.femaleMode === 'lactating') sexTitle = 'Ж • ГВ';
+        }
+        document.getElementById('headerProfileMeta').textContent = `${sexTitle}, ${p.age} • ${tierTitle}`;
+        document.getElementById('headerStreakCount').textContent = String(state.streak);
+        document.getElementById('btnToggleSound').textContent = state.soundEnabled ? '🔊' : '🔇';
+
+        document.getElementById('scenarioTipLabel').textContent = sc.tip;
+        const scContainer = document.getElementById('scenarioPillsContainer');
+        if (scContainer) {
+          scContainer.innerHTML = '';
+          Object.values(SCENARIOS).forEach((item) => {
+            const active = item.id === state.scenario;
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = active
+              ? 'tap-btn rounded-2xl bg-slate-900 px-3.5 py-3 text-left text-white shadow-md cursor-pointer'
+              : 'tap-btn rounded-2xl bg-slate-50 hover:bg-slate-100 border border-slate-200/80 px-3.5 py-3 text-left text-slate-800 cursor-pointer';
+            btn.innerHTML = `<div class="text-xs sm:text-sm font-extrabold leading-tight">${item.title}</div>`;
+            btn.addEventListener('click', (e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              state.scenario = item.id;
+              state.dashboardSlots = generateDashboardCards(true);
+              playChime('tap');
+              saveState();
+              renderDashboard();
+            });
+            scContainer.appendChild(btn);
+          });
+        }
+
+        const avg = Math.round((state.batteries.energy + state.batteries.focus + state.batteries.chill) / 3);
+        document.getElementById('totalChargeText').textContent = `${avg}%`;
+        document.getElementById('totalXpPill').textContent = `${state.xp} XP`;
+
+        const arc = document.getElementById('brainRingArc');
+        if (arc) {
+          const len = 402.12;
+          arc.style.strokeDashoffset = String(len - (len * Math.min(100, avg)) / 100);
+        }
+
+        document.getElementById('valEnergy').textContent = `${state.batteries.energy}%`;
+        document.getElementById('barEnergy').style.width = `${state.batteries.energy}%`;
+
+        document.getElementById('valFocus').textContent = `${state.batteries.focus}%`;
+        document.getElementById('barFocus').style.width = `${state.batteries.focus}%`;
+
+        document.getElementById('valChill').textContent = `${state.batteries.chill}%`;
+        document.getElementById('barChill').style.width = `${state.batteries.chill}%`;
+
+        document.getElementById('waterGlassCount').textContent = String(state.water);
+        const dotsRow = document.getElementById('waterDotsRow');
+        if (dotsRow) {
+          dotsRow.innerHTML = '';
+          for (let i = 0; i < 8; i++) {
+            const dot = document.createElement('span');
+            dot.className = `w-3 h-3 rounded-full ${i < state.water ? 'bg-sky-500' : 'bg-sky-200'}`;
+            dotsRow.appendChild(dot);
+          }
+        }
+
+        document.getElementById('budgetSummaryPill').textContent = `Потрачено сегодня: ${formatMoney(state.spent)} / ${formatMoney(p.dailyBudget)}`;
+
+        const lowest = getLowestBattery();
+        document.getElementById('smartRegionTag').textContent = `Под твой бюджет • ${cfg.flag} ${cfg.name}`;
+        document.getElementById('lowestBatteryTag').textContent = `Нужен заряд: ${lowest.name}`;
+
+        const cardsContainer = document.getElementById('smartMealCardsContainer');
+        if (cardsContainer) {
+          cardsContainer.innerHTML = '';
+          const slotsList = generateDashboardCards(false);
+          const budgetMult = p.budgetTier === 'economy' ? 0.88 : p.budgetTier === 'unlimited' ? 1.25 : 1.0;
+
+          slotsList.forEach((entry) => {
+            const slotMeta = SLOT_META[entry.slot] || SLOT_META.lunch;
+            const swapOpen = Boolean(state.expandedCardSwaps[entry.id]);
+            const manualAlt = entry.alternatives.find((a) => a.id === state.selectedCardAlts[entry.id]) || null;
+
+            const activeItem = manualAlt || entry.mainDish;
+            const curTitle = activeItem.title;
+            const curCost = toLocalPrice(activeItem.usd * budgetMult, p.country);
+            const curImpact = activeItem.impact;
+            const curXp = activeItem.xp;
+            const curNote = activeItem.note;
+
+            const card = document.createElement('div');
+            card.className = 'rounded-3xl border border-slate-200/90 bg-slate-50/75 p-4 flex flex-col justify-between gap-3';
+
+            card.innerHTML = `
+              <div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-3xl">${activeItem.emoji || entry.mainDish.emoji}</span>
+                  <span class="font-metric rounded-full bg-white border border-slate-200 px-2.5 py-1 text-xs font-bold text-slate-800">~${formatMoney(curCost)}</span>
+                </div>
+                <div class="mt-2 inline-block rounded-lg border px-2 py-0.5 text-[11px] font-extrabold ${slotMeta.colorClass}">
+                  ${slotMeta.badge}${manualAlt ? ' • Замена' : ' • Рандом'}
+                </div>
+                <h3 class="font-editorial mt-1.5 text-base font-bold text-slate-900 leading-snug">${curTitle}</h3>
+                <p class="mt-1 text-xs italic text-slate-600 leading-relaxed">${curNote}</p>
+                <div class="font-metric mt-2.5 flex flex-wrap gap-1.5 text-[11px] font-bold">
+                  <span class="rounded-lg bg-amber-100 text-amber-800 px-2 py-0.5">⚡ +${curImpact.energy}%</span>
+                  <span class="rounded-lg bg-blue-100 text-blue-800 px-2 py-0.5">🎯 +${curImpact.focus}%</span>
+                  <span class="rounded-lg bg-emerald-100 text-emerald-800 px-2 py-0.5">🛡️ +${curImpact.chill}%</span>
+                </div>
+              </div>
+            `;
+
+            const footer = document.createElement('div');
+            footer.className = 'space-y-2 pt-1';
+
+            const chargeBtn = document.createElement('button');
+            chargeBtn.type = 'button';
+            chargeBtn.className = 'tap-btn w-full rounded-2xl bg-slate-900 hover:bg-blue-600 py-2.5 text-xs sm:text-sm font-extrabold text-white cursor-pointer';
+            chargeBtn.textContent = `+ Зарядить (+${curXp} XP)`;
+            chargeBtn.addEventListener('click', (e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              addChargeToJournal({
+                title: curTitle,
+                energy: curImpact.energy,
+                focus: curImpact.focus,
+                chill: curImpact.chill,
+                cost: curCost,
+                xp: curXp
+              });
+              showToast(`Заряжено! (+${curXp} XP)`, '⚡');
+            });
+
+            const swapBtn = document.createElement('button');
+            swapBtn.type = 'button';
+            swapBtn.className = 'tap-btn w-full rounded-xl bg-white border border-slate-200 hover:border-violet-300 py-2 text-xs font-extrabold text-slate-700 cursor-pointer';
+            swapBtn.textContent = swapOpen ? '▲ Скрыть замены' : '🔄 Чем заменить';
+            swapBtn.addEventListener('click', (e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              state.expandedCardSwaps[entry.id] = !state.expandedCardSwaps[entry.id];
+              renderDashboard();
+            });
+
+            footer.appendChild(chargeBtn);
+            footer.appendChild(swapBtn);
+
+            if (swapOpen) {
+              const swapList = document.createElement('div');
+              swapList.className = 'rounded-2xl bg-white border border-slate-200 p-2.5 space-y-1.5';
+
+              const baseBtn = document.createElement('button');
+              baseBtn.type = 'button';
+              baseBtn.className = `tap-btn w-full rounded-xl px-2.5 py-2 text-left text-xs cursor-pointer ${
+                !manualAlt ? 'bg-blue-50 font-extrabold text-blue-900 border border-blue-200' : 'bg-slate-50 text-slate-700 hover:bg-slate-100'
+              }`;
+              baseBtn.textContent = `✦ ${entry.mainDish.title}`;
+              baseBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                state.selectedCardAlts[entry.id] = null;
+                renderDashboard();
+              });
+              swapList.appendChild(baseBtn);
+
+              entry.alternatives.forEach((alt) => {
+                const altPrice = toLocalPrice(alt.usd * budgetMult, p.country);
+                const selected = manualAlt && manualAlt.id === alt.id;
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.className = `tap-btn w-full rounded-xl px-2.5 py-2 text-left text-xs cursor-pointer ${
+                  selected ? 'bg-emerald-50 font-extrabold text-emerald-900 border border-emerald-200' : 'bg-slate-50 text-slate-700 hover:bg-slate-100'
+                }`;
+                b.innerHTML = `<div class="font-bold">${selected ? '✓ ' : ''}${alt.title}</div><div class="text-[11px] text-slate-500">${alt.note} • ~${formatMoney(altPrice)}</div>`;
+                b.addEventListener('click', (e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  state.selectedCardAlts[entry.id] = alt.id;
+                  renderDashboard();
+                });
+                swapList.appendChild(b);
+              });
+
+              footer.appendChild(swapList);
+            }
+
+            card.appendChild(footer);
+            cardsContainer.appendChild(card);
+          });
+        }
+
+        document.getElementById('journalTotalBadge').textContent = `${state.journal.length} записей`;
+        const jContainer = document.getElementById('journalEntriesContainer');
+        if (jContainer) {
+          jContainer.innerHTML = '';
+          if (state.journal.length === 0) {
+            jContainer.innerHTML =
+              '<div class="rounded-2xl border border-dashed border-slate-200 p-5 text-center text-xs sm:text-sm font-medium text-slate-400">Пока записей нет. Нажми «+ Зарядить», открой Сканер тарелки или спроси ИИ-коуча, что съесть.</div>';
+          } else {
+            state.journal.forEach((entry) => {
+              const row = document.createElement('div');
+              row.className = 'rounded-2xl bg-slate-50 border border-slate-200/80 p-3.5 flex items-center justify-between gap-3';
+              row.innerHTML = `
+                <div class="min-w-0 flex-1">
+                  <div class="font-metric flex items-center gap-2 text-[11px] font-bold text-slate-400">
+                    <span>${entry.time}</span>
+                    ${entry.cost > 0 ? `<span class="text-slate-600">• ${formatMoney(entry.cost)}</span>` : ''}
+                  </div>
+                  <div class="text-sm font-extrabold text-slate-900 truncate mt-0.5">${entry.title}</div>
+                  <div class="font-metric mt-1 flex flex-wrap gap-1.5 text-[11px] font-bold">
+                    <span class="rounded-md bg-amber-100/80 text-amber-800 px-1.5 py-0.5">⚡ +${entry.energy}%</span>
+                    <span class="rounded-md bg-blue-100/80 text-blue-800 px-1.5 py-0.5">🎯 +${entry.focus}%</span>
+                    <span class="rounded-md bg-emerald-100/80 text-emerald-800 px-1.5 py-0.5">🛡️ +${entry.chill}%</span>
+                  </div>
+                </div>
+              `;
+
+              const delBtn = document.createElement('button');
+              delBtn.type = 'button';
+              delBtn.title = 'Удалить запись';
+              delBtn.className = 'tap-btn rounded-xl bg-white border border-slate-200 hover:border-rose-300 hover:text-rose-600 px-3 py-2 text-xs font-extrabold text-slate-400 cursor-pointer shrink-0';
+              delBtn.textContent = '✕';
+              delBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                removeJournalItem(entry.id);
+              });
+
+              row.appendChild(delBtn);
+              jContainer.appendChild(row);
+            });
+          }
+        }
+      }
+
+      /**
+       * 10. ИНИЦИАЛИЗАЦИЯ ПРИЛОЖЕНИЯ
+       */
+      window.addEventListener('DOMContentLoaded', function () {
+        loadState();
+        generateDashboardCards(true);
+
+        const chipsBox = document.getElementById('quickFoodChipsContainer');
+        if (chipsBox) {
+          QUICK_FOOD_CHIPS.forEach((ch) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'tap-btn rounded-full bg-slate-100 hover:bg-blue-50 hover:text-blue-700 px-3.5 py-2 text-xs font-extrabold text-slate-700 cursor-pointer';
+            btn.textContent = ch.label;
+            btn.addEventListener('click', (e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              addChargeToJournal({
+                title: ch.title,
+                energy: ch.energy,
+                focus: ch.focus,
+                chill: ch.chill,
+                cost: toLocalPrice(ch.usd),
+                xp: ch.xp
+              });
+              showToast(`${ch.title} (+${ch.xp} XP)`, '⚡');
+            });
+            chipsBox.appendChild(btn);
+          });
+        }
+
+        const presetsBox = document.getElementById('scannerPresetsContainer');
+        if (presetsBox) {
+          Object.entries(SCANNER_PLATES).forEach(([key, tpl]) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'tap-btn rounded-2xl bg-slate-50 hover:bg-blue-50 border border-slate-200 px-3.5 py-2.5 text-left text-xs font-extrabold text-slate-800 cursor-pointer';
+            btn.textContent = tpl.label;
+            btn.addEventListener('click', (e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              document.getElementById('scanAnalysisBox')?.classList.remove('hidden');
+              document.getElementById('scanSpinner')?.classList.add('hidden');
+              document.getElementById('scanPhotoImg').src =
+                'https://placehold.co/600x320/EFF6FF/1E40AF?text=' + encodeURIComponent(tpl.label);
+              const sel = document.getElementById('selectScanPlateType');
+              if (sel) sel.value = key;
+              applyScanPlateKey(key);
+              renderScanCard();
+            });
+            presetsBox.appendChild(btn);
+          });
+        }
+
+        const voiceChipsBox = document.getElementById('voiceQuickChipsBox');
+        if (voiceChipsBox) {
+          VOICE_QUICK_BUTTONS.forEach((item) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'tap-btn rounded-full bg-indigo-50 hover:bg-indigo-100 border border-indigo-200/80 px-3 py-1.5 text-xs font-extrabold text-indigo-800 cursor-pointer';
+            btn.textContent = item.label;
+            btn.addEventListener('click', (e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              setVoiceStatus('Новый рандомный ответ готов ✓', `Запрос: «${item.query}»`);
+              handleCoachMessage(item.query);
+            });
+            voiceChipsBox.appendChild(btn);
+          });
+        }
+
+        openModal(null);
+        renderCoachFeed();
+        renderDashboard();
+
+        // Кнопка обновления рандома на дашборде
+        document.getElementById('btnShuffleDashboardMeals')?.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          state.expandedCardSwaps = {};
+          state.selectedCardAlts = {};
+          state.dashboardSlots = generateDashboardCards(true);
+          playChime('tap');
+          renderDashboard();
+          showToast('Подобрал свежие варианты 🎲', '✨');
+        });
+
+        // Профиль и страна (открываются только по явной кнопке в шапке)
+        function openProfile(e) {
+          e.preventDefault();
+          e.stopPropagation();
+          renderProfileModal();
+          openModal('profile');
+        }
+        document.getElementById('btnOpenCountryPill')?.addEventListener('click', openProfile);
+        document.getElementById('btnOpenProfile')?.addEventListener('click', openProfile);
+        document.getElementById('btnCloseProfile')?.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          openModal(null);
+        });
+        document.getElementById('btnSaveProfile')?.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          saveState();
+          renderDashboard();
+          openModal(null);
+          showToast('Профиль сохранён ✓', '⚡');
+        });
+        document.getElementById('btnProfMale')?.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          state.profile.sex = 'male';
+          state.profile.femaleMode = 'standard';
+          saveState();
+          renderProfileModal();
+          renderDashboard();
+        });
+        document.getElementById('btnProfFemale')?.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          state.profile.sex = 'female';
+          saveState();
+          renderProfileModal();
+          renderDashboard();
+        });
+        document.getElementById('profAgeSlider')?.addEventListener('input', (e) => {
+          e.stopPropagation();
+          state.profile.age = Number(e.target.value);
+          const lbl = document.getElementById('profAgeLabel');
+          if (lbl) lbl.textContent = `${state.profile.age} лет`;
+          saveState();
+          renderDashboard();
+        });
+
+        // Звук кнопок и кольцо заряда
+        document.getElementById('btnToggleSound')?.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          state.soundEnabled = !state.soundEnabled;
+          saveState();
+          renderDashboard();
+          if (state.soundEnabled) playChime('tap');
+        });
+        document.getElementById('brainRingButton')?.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          playChime('tap');
+          showToast('Заряд активен! ⚡', '⚡');
+        });
+
+        // Вода
+        document.getElementById('btnDrinkWater')?.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          drinkWater();
+        });
+
+        // Быстрый ввод еды
+        function submitQuickMeal() {
+          const inp = document.getElementById('inputQuickMeal');
+          if (!inp || !inp.value.trim()) return;
+          const val = inp.value.trim();
+          inp.value = '';
+          const parsed = parseFoodText(val);
+          addChargeToJournal({ title: val, ...parsed });
+          showToast(`Записано! (+${parsed.xp} XP)`, '⚡');
+        }
+        document.getElementById('btnAddQuickMeal')?.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          submitQuickMeal();
+        });
+        document.getElementById('inputQuickMeal')?.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            e.stopPropagation();
+            submitQuickMeal();
+          }
+        });
+
+        // Сканер тарелки
+        document.getElementById('btnOpenPlateScanner')?.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          openModal('scanner');
+        });
+        document.getElementById('btnCloseScanner')?.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          openModal(null);
+        });
+        document.getElementById('btnStartCam')?.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          startCamera();
+        });
+        document.getElementById('btnCloseCam')?.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          stopCamera();
+        });
+        document.getElementById('btnSwitchCam')?.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          camFacing = camFacing === 'environment' ? 'user' : 'environment';
+          startCamera();
+        });
+        document.getElementById('btnCapturePhoto')?.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          capturePhoto();
+        });
+        document.getElementById('inputPhotoUpload')?.addEventListener('change', (e) => {
+          const file = e.target.files?.[0];
+          if (file) {
+            handlePhotoUpload(file);
+            e.target.value = '';
+          }
+        });
+        document.getElementById('selectScanPlateType')?.addEventListener('change', (e) => {
+          e.stopPropagation();
+          applyScanPlateKey(e.target.value);
+          renderScanCard();
+        });
+        document.getElementById('btnResetScan')?.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          state.pendingScan = null;
+          document.getElementById('scanAnalysisBox')?.classList.add('hidden');
+        });
+        document.getElementById('btnConfirmScan')?.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          if (!state.pendingScan) return;
+          const s = state.pendingScan;
+          addChargeToJournal({
+            title: s.title,
+            energy: Number(s.energy) || 22,
+            focus: Number(s.focus) || 22,
+            chill: Number(s.chill) || 22,
+            cost: Number(s.cost) || 0,
+            xp: 25
+          });
+          state.pendingScan = null;
+          openModal(null);
+          showToast('Блюдо добавлено в журнал! 📸', '⚡');
+        });
+
+        // ИИ-коуч (ручной голос без авто-перезапуска, ответы только красивым текстом)
+        document.getElementById('btnOpenVoiceCoach')?.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          hardStopVoiceSession(false);
+          setVoiceStatus('Нажми микрофон или спроси «что съесть?»', 'Распознано: ...');
+          renderCoachFeed();
+          openModal('voice');
+        });
+        document.getElementById('btnCloseVoice')?.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          openModal(null);
+        });
+
+        document.getElementById('btnMicAction')?.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          if (isListeningNow) {
+            hardStopVoiceSession(true);
+          } else {
+            startNewSpeechTurn();
+          }
+        });
+
+        function sendCoachTextInput() {
+          const inp = document.getElementById('inputVoiceTextFallback');
+          if (!inp || !inp.value.trim()) return;
+          const val = inp.value.trim();
+          inp.value = '';
+          setVoiceStatus('Новый рандомный ответ готов ✓', `Запрос: «${val}»`);
+          handleCoachMessage(val);
+        }
+        document.getElementById('btnSendVoiceText')?.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          sendCoachTextInput();
+        });
+        document.getElementById('inputVoiceTextFallback')?.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            e.stopPropagation();
+            sendCoachTextInput();
+          }
+        });
+
+        // Новый день
+        document.getElementById('btnOpenReset')?.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          openModal('reset');
+        });
+        document.getElementById('btnCancelReset')?.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          openModal(null);
+        });
+        document.getElementById('btnConfirmReset')?.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          state.batteries = { energy: 0, focus: 0, chill: 0 };
+          state.water = 0;
+          state.spent = 0;
+          state.journal = [];
+          state.shownDishIds = [];
+          state.dashboardSlots = generateDashboardCards(true);
+          state.streak += 1;
+          saveState();
+          openModal(null);
+          renderDashboard();
+          showToast('Новый день начат! Стрик +1 🔥', '🌅');
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
